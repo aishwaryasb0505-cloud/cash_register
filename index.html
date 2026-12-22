@@ -1399,37 +1399,6 @@
             const txCount = Object.values(appData.months || {}).reduce((s, m) => s + (m.transactions?.length || 0), 0);
             showToast('✅', `Verified in Firebase DB! (${txCount} entries stored)`);
         }
-        }
-
-        async function forceVerifyCloudSave() {
-            playKeyClick();
-            showToast('🔄', 'Writing to Firebase server...');
-            showSyncDiagnostic(`Sending write request to Firebase Firestore (8s timeout)... Path: artifacts/${getAppId()}/public/data/registers/${activeRoomId || 'unknown'}`);
-            const ok = await pushStateToCloud(true);
-            if (!ok) {
-                openSyncModal();
-                return;
-            }
-            try {
-                const readPromise = getDoc(getRegisterDocRef(activeRoomId));
-                const timeoutPromise = new Promise((_, reject) =>
-                    setTimeout(() => reject(new Error('Server read-back timed out after 8s.')), 8000)
-                );
-                const verifySnap = await Promise.race([readPromise, timeoutPromise]);
-                if (verifySnap.exists()) {
-                    const txCount = Object.values(verifySnap.data().months || {}).reduce((s, m) => s + (m.transactions?.length || 0), 0);
-                    const diagBox = document.getElementById('sync-diagnostic-box');
-                    if (diagBox) diagBox.classList.add('hidden');
-                    showToast('✅', `Verified in Firebase DB! (${txCount} entries stored)`);
-                } else {
-                    showSyncDiagnostic('Write completed locally in cache, but server document was not confirmed. Check Firestore Database creation & Rules.');
-                    showToast('⚠️', 'Server document not confirmed yet.');
-                }
-            } catch (err) {
-                showSyncDiagnostic(`Server read-back failed (${err.code || err.message}). Check Firestore Rules & network.`);
-                showToast('⚠️', 'Server read-back failed—see note in Sync panel.');
-            }
-        }
 
         function openSyncModal() {
             const codeInput = document.getElementById('active-sync-code-display');
