@@ -1221,7 +1221,7 @@
             try {
                 const app = initializeApp(config);
                 auth = getAuth(app);
-                db = initializeFirestore(app, { experimentalForceLongPolling: true, useFetchStreams: false });
+                db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 
                 updateSyncBadge('saving', 'AUTH...');
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -1276,7 +1276,7 @@
             if (codeInput) codeInput.value = roomId;
 
             const docRef = getRegisterDocRef(roomId);
-            unsubscribeRoom = onSnapshot(docRef, (snap) => {
+            unsubscribeRoom = onSnapshot(docRef, { includeMetadataChanges: true }, (snap) => {
                 if (snap.exists()) {
                     const remote = snap.data();
                     if (remote && remote.months) {
@@ -1302,9 +1302,14 @@
                 } else if (hasAnyTransactions(appData.months)) {
                     pushStateToCloud(true);
                 }
-                const diagBox = document.getElementById('sync-diagnostic-box');
-                if (diagBox) diagBox.classList.add('hidden');
-                updateSyncBadge('live', 'CLOUD LIVE');
+                if (snap.metadata && snap.metadata.fromCache) {
+                    updateSyncBadge('offline', 'CACHE ONLY');
+                    showSyncDiagnostic('Reading from local browser cache — waiting for live Firebase server connection.');
+                } else {
+                    const diagBox = document.getElementById('sync-diagnostic-box');
+                    if (diagBox) diagBox.classList.add('hidden');
+                    updateSyncBadge('live', 'CLOUD LIVE');
+                }
             }, (err) => {
                 console.error('Firestore listener error:', err);
                 const errMsg = err && err.code ? `${err.code}: ${err.message}` : 'Firestore permission or network error';
@@ -1325,15 +1330,18 @@
                 return false;
             }
             if (!forceWrite && !hasAnyTransactions(appData.months)) return false;
+
+            const payload = {
+                months: appData.months,
+                updatedAt: Date.now()
+            };
+
             try {
                 updateSyncBadge('saving', 'SAVING DB...');
                 const docRef = getRegisterDocRef(activeRoomId);
-                const writePromise = setDoc(docRef, {
-                    months: appData.months,
-                    updatedAt: Date.now()
-                }, { merge: true });
+                const writePromise = setDoc(docRef, payload, { merge: true });
                 const timeoutPromise = new Promise((_, reject) =>
-                    setTimeout(() => reject(new Error('timeout: Server write timed out after 8s. Your network/Wi-Fi may be blocking firestore.googleapis.com.')), 8000)
+                    setTimeout(() => reject(new Error('timeout')), 5000)
                 );
                 await Promise.race([writePromise, timeoutPromise]);
                 const diagBox = document.getElementById('sync-diagnostic-box');
@@ -1341,21 +1349,62 @@
                 updateSyncBadge('live', 'CLOUD LIVE');
                 return true;
             } catch (err) {
-                console.error('Cloud write error:', err);
-                const errMsg = err && err.code
-                    ? `Database write blocked (${err.code}): ${err.message}. In Firebase Console → Firestore Database → Rules, allow read/write access.`
-                    : (err.message || 'Failed to save to Firestore');
-                updateSyncBadge('offline', 'SAVE FAILED');
-                showSyncDiagnostic(errMsg);
-                showToast('⚠️', `DB Save Error: ${err.code || 'Timed out / Network blocked'}`);
-                return false;
+                // Automatic HTTPS REST API fallback (bypasses hanging WebChannel/SDK streams)
+                try {
+                    const idToken = await currentUser.getIdToken();
+                    const restUrl = `https://firestore.googleapis.com/v1/projects/${DEFAULT_FIREBASE_CONFIG.projectId}/databases/(default)/documents/artifacts/${encodeURIComponent(getAppId())}/public/data/registers/${encodeURIComponent(activeRoomId)}`;
+                    const res = await fetch(restUrl, {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${idToken}`
+                        },
+                        body: JSON.stringify({
+                            fields: {
+                                jsonBackup: { stringValue: JSON.stringify(payload) },
+                                updatedAt: { integerValue: String(payload.updatedAt) }
+                            }
+                        })
+                    });
+                    if (!res.ok) {
+                        const errBody = await res.text();
+                        throw new Error(`REST HTTP ${res.status}: ${errBody.slice(0, 140)}`);
+                    }
+                    const diagBox = document.getElementById('sync-diagnostic-box');
+                    if (diagBox) diagBox.classList.add('hidden');
+                    updateSyncBadge('live', 'CLOUD LIVE');
+                    return true;
+                } catch (restErr) {
+                    console.error('Cloud write error (SDK + REST):', restErr);
+                    const errMsg = restErr.message || 'Failed to save to Firestore';
+                    updateSyncBadge('offline', 'SAVE FAILED');
+                    showSyncDiagnostic(errMsg);
+                    showToast('⚠️', `DB Save Error: ${restErr.message}`);
+                    return false;
+                }
             }
         }
 
         async function forceVerifyCloudSave() {
             playKeyClick();
             showToast('🔄', 'Writing to Firebase server...');
-            showSyncDiagnostic('Sending write request to Firebase Firestore (8s timeout)...');
+            showSyncDiagnostic(`Sending write request to Firebase Firestore... Path: artifacts/${getAppId()}/public/data/registers/${activeRoomId || 'unknown'}`);
+            const ok = await pushStateToCloud(true);
+            if (!ok) {
+                openSyncModal();
+                return;
+            }
+            const diagBox = document.getElementById('sync-diagnostic-box');
+            if (diagBox) diagBox.classList.add('hidden');
+            const txCount = Object.values(appData.months || {}).reduce((s, m) => s + (m.transactions?.length || 0), 0);
+            showToast('✅', `Verified in Firebase DB! (${txCount} entries stored)`);
+        }
+        }
+
+        async function forceVerifyCloudSave() {
+            playKeyClick();
+            showToast('🔄', 'Writing to Firebase server...');
+            showSyncDiagnostic(`Sending write request to Firebase Firestore (8s timeout)... Path: artifacts/${getAppId()}/public/data/registers/${activeRoomId || 'unknown'}`);
             const ok = await pushStateToCloud(true);
             if (!ok) {
                 openSyncModal();
