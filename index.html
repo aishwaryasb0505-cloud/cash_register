@@ -1279,13 +1279,20 @@
             unsubscribeRoom = onSnapshot(docRef, { includeMetadataChanges: true }, (snap) => {
                 if (snap.exists()) {
                     const remote = snap.data();
-                    if (remote && remote.months) {
-                        const remoteHasData = hasAnyTransactions(remote.months);
+                    let remoteMonths = remote && remote.months ? remote.months : null;
+                    if (!remoteMonths && remote && typeof remote.jsonBackup === 'string') {
+                        try {
+                            const parsed = JSON.parse(remote.jsonBackup);
+                            if (parsed && parsed.months) remoteMonths = parsed.months;
+                        } catch (_) {}
+                    }
+                    if (remoteMonths) {
+                        const remoteHasData = hasAnyTransactions(remoteMonths);
                         const localHasData = hasAnyTransactions(appData.months);
 
                         if (remoteHasData || !localHasData) {
                             isApplyingRemoteSnapshot = true;
-                            appData.months = remote.months;
+                            appData.months = remoteMonths;
                             appData.activeMonthKey = findBestMonthWithData(
                                 appData.months,
                                 appData.activeMonthKey || remote.activeMonthKey || getCurrentMonthKey()
@@ -1443,10 +1450,17 @@
             try {
                 updateSyncBadge('saving', 'LINKING...');
                 const found = await fetchRegisterFromPossiblePaths(raw);
+                let foundMonths = found && found.data?.months ? found.data.months : null;
+                if (!foundMonths && found && typeof found.data?.jsonBackup === 'string') {
+                    try {
+                        const parsed = JSON.parse(found.data.jsonBackup);
+                        if (parsed && parsed.months) foundMonths = parsed.months;
+                    } catch (_) {}
+                }
 
-                if (found && found.data?.months && hasAnyTransactions(found.data.months)) {
+                if (foundMonths && hasAnyTransactions(foundMonths)) {
                     isApplyingRemoteSnapshot = true;
-                    appData.months = found.data.months;
+                    appData.months = foundMonths;
                     appData.activeMonthKey = findBestMonthWithData(appData.months, appData.activeMonthKey);
                     ensureMonthExists(appData.activeMonthKey);
                     syncDefaultDateInput();
