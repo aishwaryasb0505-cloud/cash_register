@@ -1382,26 +1382,6 @@
             }
         }
 
-        async function forceVerifyCloudSave() {
-            playKeyClick();
-            const ok = await pushStateToCloud(true);
-            if (!ok) {
-                openSyncModal();
-                return;
-            }
-            try {
-                const verifySnap = await getDoc(getRegisterDocRef(activeRoomId));
-                if (verifySnap.exists()) {
-                    const txCount = Object.values(verifySnap.data().months || {}).reduce((s, m) => s + (m.transactions?.length || 0), 0);
-                    showToast('✅', `Verified in Firebase DB! (${txCount} entries stored under ${activeRoomId})`);
-                } else {
-                    showSyncDiagnostic('Write completed locally in cache, but server document was not confirmed. Check Firestore Database creation & Rules.');
-                }
-            } catch (err) {
-                showSyncDiagnostic(`Server read-back failed (${err.code || err.message}). Check Firestore Rules.`);
-            }
-        }
-
         function openSyncModal() {
             const codeInput = document.getElementById('active-sync-code-display');
             if (codeInput) codeInput.value = activeRoomId || 'Initializing...';
