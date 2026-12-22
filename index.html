@@ -9,8 +9,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#0f172a">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <style>
         body {
@@ -1319,17 +1317,25 @@
             saveLocalBackup();
             if (!db || !currentUser || !activeRoomId) {
                 showSyncDiagnostic('Cloud database is not signed in yet. Check Anonymous Auth & Firestore Database in Firebase Console.');
+                if (forceWrite) showToast('⚠️', 'Not signed in to Firebase yet. Open Cloud Sync panel.');
                 return false;
             }
-            if (isApplyingRemoteSnapshot) return false;
+            if (isApplyingRemoteSnapshot) {
+                if (forceWrite) showToast('ℹ️', 'Syncing remote update—try again in 1 second.');
+                return false;
+            }
             if (!forceWrite && !hasAnyTransactions(appData.months)) return false;
             try {
                 updateSyncBadge('saving', 'SAVING DB...');
                 const docRef = getRegisterDocRef(activeRoomId);
-                await setDoc(docRef, {
+                const writePromise = setDoc(docRef, {
                     months: appData.months,
                     updatedAt: Date.now()
                 }, { merge: true });
+                const timeoutPromise = new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('timeout: Server write timed out after 8s. Your network/Wi-Fi may be blocking firestore.googleapis.com.')), 8000)
+                );
+                await Promise.race([writePromise, timeoutPromise]);
                 const diagBox = document.getElementById('sync-diagnostic-box');
                 if (diagBox) diagBox.classList.add('hidden');
                 updateSyncBadge('live', 'CLOUD LIVE');
@@ -1341,8 +1347,38 @@
                     : (err.message || 'Failed to save to Firestore');
                 updateSyncBadge('offline', 'SAVE FAILED');
                 showSyncDiagnostic(errMsg);
-                showToast('⚠️', `DB Save Error: ${err.code || 'Check Cloud Sync panel'}`);
+                showToast('⚠️', `DB Save Error: ${err.code || 'Timed out / Network blocked'}`);
                 return false;
+            }
+        }
+
+        async function forceVerifyCloudSave() {
+            playKeyClick();
+            showToast('🔄', 'Writing to Firebase server...');
+            showSyncDiagnostic('Sending write request to Firebase Firestore (8s timeout)...');
+            const ok = await pushStateToCloud(true);
+            if (!ok) {
+                openSyncModal();
+                return;
+            }
+            try {
+                const readPromise = getDoc(getRegisterDocRef(activeRoomId));
+                const timeoutPromise = new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('Server read-back timed out after 8s.')), 8000)
+                );
+                const verifySnap = await Promise.race([readPromise, timeoutPromise]);
+                if (verifySnap.exists()) {
+                    const txCount = Object.values(verifySnap.data().months || {}).reduce((s, m) => s + (m.transactions?.length || 0), 0);
+                    const diagBox = document.getElementById('sync-diagnostic-box');
+                    if (diagBox) diagBox.classList.add('hidden');
+                    showToast('✅', `Verified in Firebase DB! (${txCount} entries stored)`);
+                } else {
+                    showSyncDiagnostic('Write completed locally in cache, but server document was not confirmed. Check Firestore Database creation & Rules.');
+                    showToast('⚠️', 'Server document not confirmed yet.');
+                }
+            } catch (err) {
+                showSyncDiagnostic(`Server read-back failed (${err.code || err.message}). Check Firestore Rules & network.`);
+                showToast('⚠️', 'Server read-back failed—see note in Sync panel.');
             }
         }
 
@@ -4198,12 +4234,5 @@
             initCloudSync();
         });
     </script>
-    <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-</script>
 </body>
 </html>
