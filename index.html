@@ -1221,7 +1221,7 @@
             try {
                 const app = initializeApp(config);
                 auth = getAuth(app);
-                db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+                db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true }, 'default');
 
                 updateSyncBadge('saving', 'AUTH...');
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -1352,7 +1352,7 @@
                 // Automatic HTTPS REST API fallback (bypasses hanging WebChannel/SDK streams)
                 try {
                     const idToken = await currentUser.getIdToken();
-                    const restUrl = `https://firestore.googleapis.com/v1/projects/${DEFAULT_FIREBASE_CONFIG.projectId}/databases/(default)/documents/artifacts/${encodeURIComponent(getAppId())}/public/data/registers/${encodeURIComponent(activeRoomId)}`;
+                    const restUrl = `https://firestore.googleapis.com/v1/projects/${DEFAULT_FIREBASE_CONFIG.projectId}/databases/default/documents/artifacts/${encodeURIComponent(getAppId())}/public/data/registers/${encodeURIComponent(activeRoomId)}`;
                     const res = await fetch(restUrl, {
                         method: 'PATCH',
                         headers: {
