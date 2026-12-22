@@ -1,0 +1,24 @@
+{
+  "name": "INR Cash Register & Expense Tracker",
+  "short_name": "Cash Register",
+  "description": "Personal INR Cash Register, Monthly Ledger & Z-Report Expense Tracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%230f172a'/><rect x='14' y='14' width='164' height='164' rx='28' fill='%2310b981' fill-opacity='0.15' stroke='%2310b981' stroke-width='6'/><text x='96' y='128' font-family='monospace' font-size='108' font-weight='bold' fill='%2334d399' text-anchor='middle'>₹</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%230f172a'/><rect x='36' y='36' width='440' height='440' rx='72' fill='%2310b981' fill-opacity='0.15' stroke='%2310b981' stroke-width='14'/><text x='256' y='340' font-family='monospace' font-size='280' font-weight='bold' fill='%2334d399' text-anchor='middle'>₹</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
