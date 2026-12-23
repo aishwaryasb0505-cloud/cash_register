@@ -315,7 +315,7 @@
     </header>
 
     <!-- Toast Notification Banner -->
-    <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-70 px-4 py-2.5 rounded-xl bg-slate-900 border border-emerald-500/60 text-emerald-200 text-xs font-mono-tech shadow-2xl flex items-center gap-2">
+    <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-slate-900 border border-emerald-500/60 text-emerald-200 text-xs font-mono-tech shadow-2xl flex items-center gap-2">
         <span id="toast-icon">🔔</span>
         <span id="toast-message">Ready</span>
     </div>
@@ -843,37 +843,51 @@
         <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <span class="text-lg">☁️</span>
-                    <h3 class="text-base font-extrabold text-white">Mobile & Laptop Cloud Sync</h3>
+                    <span class="text-lg">🔐</span>
+                    <h3 class="text-base font-extrabold text-white">Account Login & Cloud Sync</h3>
                 </div>
                 <button onclick="closeSyncModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">✕</button>
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">
-                Every expense, budget deposit, and receipt update automatically syncs in real time across your mobile phone and laptop using your <strong class="text-sky-400">Register Sync Code</strong>.
+                Sign in with your <strong class="text-sky-400">User ID & Password</strong> on both your mobile phone and laptop to privately sync every expense, budget deposit, and receipt in real time.
             </p>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
-                <div class="text-[10px] font-mono-tech uppercase text-slate-400">YOUR ACTIVE REGISTER SYNC CODE</div>
-                <div class="flex items-center gap-2">
-                    <input id="active-sync-code-display" type="text" readonly value="Connecting..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-tech text-emerald-300 focus:outline-none" />
-                    <button onclick="copySyncCode()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-mono-tech font-bold text-xs">COPY</button>
+
+            <!-- Signed-Out Login / Create Account Form -->
+            <div id="auth-form-panel" class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+                <div>
+                    <label for="auth-userid-input" class="block text-[10px] font-mono-tech uppercase text-slate-400 mb-1">UNIQUE USER ID (OR EMAIL)</label>
+                    <input id="auth-userid-input" type="text" autocomplete="username" placeholder="e.g., aishwarya or you@email.com" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono-tech text-white focus:outline-none focus:border-sky-400" />
+                </div>
+                <div>
+                    <label for="auth-password-input" class="block text-[10px] font-mono-tech uppercase text-slate-400 mb-1">PASSWORD (MIN 6 CHARS)</label>
+                    <input id="auth-password-input" type="password" autocomplete="current-password" placeholder="Enter password..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); signInWithUserId(); }" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono-tech text-white focus:outline-none focus:border-sky-400" />
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="signInWithUserId()" class="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-mono-tech font-bold text-xs transition">SIGN IN</button>
+                    <button onclick="signUpWithUserId()" class="py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-mono-tech font-bold text-xs transition">CREATE ACCOUNT</button>
                 </div>
             </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
-                <div class="text-[10px] font-mono-tech uppercase text-slate-400">LINK ANOTHER DEVICE (PASTE SYNC CODE)</div>
-                <div class="flex items-center gap-2">
-                    <input id="pair-sync-code-input" type="text" placeholder="Paste code from laptop/phone..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono-tech text-white focus:outline-none focus:border-sky-400" />
-                    <button onclick="linkCustomSyncCode()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-mono-tech font-bold text-xs">LINK</button>
+
+            <!-- Signed-In Active Account Panel -->
+            <div id="auth-active-panel" class="hidden bg-slate-950 border border-emerald-500/30 rounded-xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[10px] font-mono-tech uppercase text-emerald-400">SIGNED IN AS</div>
+                        <div id="auth-active-user-label" class="text-sm font-mono-tech font-bold text-white truncate">-</div>
+                    </div>
+                    <button onclick="signOutAccount()" class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 font-mono-tech font-bold text-xs transition">SIGN OUT</button>
                 </div>
+                <button onclick="forceVerifyCloudSave()" class="w-full py-2 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 font-mono-tech font-bold text-xs transition">
+                    🔄 FORCE SAVE & VERIFY DATABASE WRITE
+                </button>
             </div>
-            <button onclick="forceVerifyCloudSave()" class="w-full py-2 px-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white border border-emerald-500/40 font-mono-tech font-bold text-xs transition">
-                🔄 FORCE SAVE & VERIFY DATABASE WRITE
-            </button>
+
             <div id="sync-diagnostic-box" class="hidden bg-amber-950/50 border border-amber-500/40 rounded-xl p-3 text-[11px] font-mono-tech text-amber-200 space-y-1">
                 <div class="font-bold text-amber-300">⚠️ Cloud Connection Note:</div>
                 <div id="sync-diagnostic-text">Checking Firebase connection...</div>
             </div>
             <div class="flex items-center justify-between text-[11px] font-mono-tech text-slate-400 pt-1">
-                <span id="sync-user-id-footer">Cloud Status: Ready</span>
+                <span id="sync-user-id-footer">Cloud Status: Sign in to sync</span>
                 <button onclick="closeSyncModal()" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">DONE</button>
             </div>
         </div>
@@ -881,7 +895,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
         import { initializeFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
         // ==========================================
@@ -1130,80 +1144,70 @@
             return typeof __app_id !== 'undefined' ? __app_id : 'bharat-pos-register';
         }
 
-        function getRegisterDocRef(roomId) {
-            return doc(db, 'artifacts', getAppId(), 'public', 'data', 'registers', roomId);
+        function formatUserIdToEmail(rawId) {
+            const clean = String(rawId || '').trim().toLowerCase();
+            if (!clean) return '';
+            if (clean.includes('@')) return clean;
+            const safe = clean.replace(/[^a-z0-9._-]/g, '');
+            return safe ? `${safe}@cashregister.app` : '';
+        }
+
+        function displayLabelFromUser(user) {
+            if (!user || !user.email) return user?.uid || 'Account';
+            return user.email.endsWith('@cashregister.app')
+                ? user.email.replace('@cashregister.app', '')
+                : user.email;
+        }
+
+        function getRegisterDocRef(uid) {
+            return doc(db, 'artifacts', getAppId(), 'users', uid, 'data', 'register');
         }
 
         function hasAnyTransactions(monthsObj) {
-            if (!monthsObj || typeof monthsObj !== 'object') return false;
-            return Object.values(monthsObj).some(m =>
-                (Array.isArray(m?.transactions) && m.transactions.length > 0) ||
-                Object.values(m?.tillCounts || {}).some(c => Number(c) > 0)
+            return Object.values(monthsObj || {}).some(m =>
+                m && ((Array.isArray(m.transactions) && m.transactions.length > 0) ||
+                Object.values(m.tillCounts || {}).some(v => Number(v) > 0))
             );
         }
 
-        function findBestMonthWithData(monthsObj, preferredMonthKey) {
-            if (!monthsObj || typeof monthsObj !== 'object') return preferredMonthKey;
-            const pref = monthsObj[preferredMonthKey];
-            if (pref && Array.isArray(pref.transactions) && pref.transactions.length > 0) {
-                return preferredMonthKey;
-            }
-            const populatedMonths = Object.keys(monthsObj)
-                .filter(k => Array.isArray(monthsObj[k]?.transactions) && monthsObj[k].transactions.length > 0)
-                .sort((a, b) => b.localeCompare(a));
-            return populatedMonths[0] || preferredMonthKey;
-        }
-
-        async function fetchRegisterFromPossiblePaths(roomId) {
-            const candidateRefs = [
-                doc(db, 'artifacts', 'bharat-pos-register', 'public', 'data', 'registers', roomId),
-                doc(db, 'artifacts', 'default-app-id', 'public', 'data', 'registers', roomId),
-                doc(db, 'artifacts', 'cashregister-5f9ff', 'public', 'data', 'registers', roomId),
-                doc(db, 'artifacts', 'bharat-pos-register', 'users', roomId, 'data', 'register'),
-                doc(db, 'artifacts', 'bharat-pos-register', 'users', roomId, 'registers', roomId),
-                doc(db, 'registers', roomId),
-                doc(db, 'users', roomId)
-            ];
-            for (const ref of candidateRefs) {
-                try {
-                    const snap = await getDoc(ref);
-                    if (snap.exists() && snap.data()?.months && hasAnyTransactions(snap.data().months)) {
-                        return { data: snap.data(), ref };
-                    }
-                } catch (_) {}
-            }
-            const primarySnap = await getDoc(getRegisterDocRef(roomId));
-            return primarySnap.exists() ? { data: primarySnap.data(), ref: getRegisterDocRef(roomId) } : null;
-        }
-
-        function getUserProfileRef(uid) {
-            return doc(db, 'artifacts', getAppId(), 'users', uid, 'settings', 'syncProfile');
-        }
-
-        function updateSyncBadge(status, label) {
+        function updateSyncBadge(state, label) {
             const dot = document.getElementById('sync-status-dot');
             const text = document.getElementById('sync-status-text');
-            if (!dot || !text) return;
-
-            dot.className = 'w-2 h-2 rounded-full';
-            if (status === 'live') {
-                dot.classList.add('bg-emerald-400', 'animate-pulse');
-                text.textContent = label || 'CLOUD LIVE';
-            } else if (status === 'saving') {
-                dot.classList.add('bg-sky-400', 'animate-ping');
-                text.textContent = label || 'SYNCING...';
-            } else {
-                dot.classList.add('bg-amber-400');
-                text.textContent = label || 'LOCAL MODE';
+            if (text && label) text.textContent = label;
+            if (dot) {
+                dot.className = 'w-2 h-2 rounded-full ' + (
+                    state === 'live' ? 'bg-emerald-400' :
+                    state === 'saving' ? 'bg-sky-400 animate-pulse' :
+                    'bg-amber-400'
+                );
             }
         }
 
-        function showSyncDiagnostic(msg) {
+        function showSyncDiagnostic(message) {
             const box = document.getElementById('sync-diagnostic-box');
-            const txt = document.getElementById('sync-diagnostic-text');
-            if (box && txt) {
-                txt.textContent = msg;
+            const text = document.getElementById('sync-diagnostic-text');
+            if (box && text) {
+                text.textContent = message;
                 box.classList.remove('hidden');
+            }
+        }
+
+        function updateAuthUI(user) {
+            const formPanel = document.getElementById('auth-form-panel');
+            const activePanel = document.getElementById('auth-active-panel');
+            const userLabel = document.getElementById('auth-active-user-label');
+            const footerEl = document.getElementById('sync-user-id-footer');
+            if (!formPanel || !activePanel) return;
+
+            if (user && !user.isAnonymous) {
+                formPanel.classList.add('hidden');
+                activePanel.classList.remove('hidden');
+                if (userLabel) userLabel.textContent = displayLabelFromUser(user);
+                if (footerEl) footerEl.textContent = `Private UID: ${user.uid.slice(0, 10)}...`;
+            } else {
+                formPanel.classList.remove('hidden');
+                activePanel.classList.add('hidden');
+                if (footerEl) footerEl.textContent = 'Not signed in — local backup active';
             }
         }
 
@@ -1214,7 +1218,7 @@
 
             if (window.location.protocol === 'file:') {
                 updateSyncBadge('offline', 'FILE:// LOCAL');
-                showSyncDiagnostic('You opened this HTML directly via file://. Host it on Netlify or Firebase Hosting so both Mobile and Laptop can sync.');
+                showSyncDiagnostic('You opened this HTML directly via file://. Host it on GitHub Pages so both Mobile and Laptop can sync.');
                 return;
             }
 
@@ -1223,42 +1227,21 @@
                 auth = getAuth(app);
                 db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true }, 'default');
 
-                updateSyncBadge('saving', 'AUTH...');
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                onAuthStateChanged(auth, async (user) => {
-                    if (!user) return;
-                    currentUser = user;
-                    updateSyncBadge('saving', 'DB SYNC...');
-                    const footerEl = document.getElementById('sync-user-id-footer');
-                    if (footerEl) footerEl.textContent = `Device Account ID: ${user.uid}`;
-
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const urlRoom = urlParams.get('sync');
-                    const savedLocalRoom = localStorage.getItem('bharat_pos_linked_room_id');
-                    let targetRoom = (urlRoom && urlRoom.trim().length >= 6)
-                        ? urlRoom.trim()
-                        : ((savedLocalRoom && savedLocalRoom.trim().length >= 6) ? savedLocalRoom.trim() : user.uid);
-
-                    subscribeToRegisterRoom(targetRoom);
-
-                    try {
-                        if (urlRoom && urlRoom.trim().length >= 6) {
-                            localStorage.setItem('bharat_pos_linked_room_id', targetRoom);
-                            await setDoc(getUserProfileRef(user.uid), { linkedRoomId: targetRoom }, { merge: true });
-                        } else if (!savedLocalRoom) {
-                            const profSnap = await getDoc(getUserProfileRef(user.uid));
-                            if (profSnap.exists() && profSnap.data().linkedRoomId && profSnap.data().linkedRoomId !== targetRoom) {
-                                localStorage.setItem('bharat_pos_linked_room_id', profSnap.data().linkedRoomId);
-                                subscribeToRegisterRoom(profSnap.data().linkedRoomId);
-                            }
+                onAuthStateChanged(auth, (user) => {
+                    if (user && !user.isAnonymous) {
+                        currentUser = user;
+                        updateAuthUI(user);
+                        updateSyncBadge('saving', 'DB SYNC...');
+                        subscribeToRegisterRoom(user.uid);
+                    } else {
+                        currentUser = null;
+                        activeRoomId = null;
+                        if (unsubscribeRoom) {
+                            unsubscribeRoom();
+                            unsubscribeRoom = null;
                         }
-                    } catch (profileErr) {
-                        console.warn('Profile sync note:', profileErr);
+                        updateAuthUI(null);
+                        updateSyncBadge('offline', 'SIGN IN');
                     }
                 });
             } catch (err) {
@@ -1266,6 +1249,85 @@
                 const errMsg = err && err.code ? `${err.code}: ${err.message}` : (err.message || 'Check Firebase Console settings');
                 updateSyncBadge('offline', 'SYNC ERR');
                 showSyncDiagnostic(errMsg);
+            }
+        }
+
+        async function signInWithUserId() {
+            if (!auth) {
+                showSyncDiagnostic('Firebase is not initialized yet. Please refresh the page.');
+                return;
+            }
+            const rawId = document.getElementById('auth-userid-input')?.value || '';
+            const password = document.getElementById('auth-password-input')?.value || '';
+            const email = formatUserIdToEmail(rawId);
+            if (!email) {
+                showToast('⚠️', 'Enter a valid User ID or email.');
+                return;
+            }
+            if (password.length < 6) {
+                showToast('⚠️', 'Password must be at least 6 characters.');
+                return;
+            }
+            try {
+                playKeyClick();
+                updateSyncBadge('saving', 'SIGNING IN...');
+                await signInWithEmailAndPassword(auth, email, password);
+                const diagBox = document.getElementById('sync-diagnostic-box');
+                if (diagBox) diagBox.classList.add('hidden');
+                showToast('✅', `Signed in as ${rawId.trim()}!`);
+            } catch (err) {
+                console.error('Sign in error:', err);
+                updateSyncBadge('offline', 'SIGN IN');
+                const msg = err.code === 'auth/invalid-credential'
+                    ? 'Wrong User ID or password. If you are new, click CREATE ACCOUNT.'
+                    : `${err.code || 'Error'}: ${err.message}`;
+                showSyncDiagnostic(msg);
+                showToast('⚠️', msg);
+            }
+        }
+
+        async function signUpWithUserId() {
+            if (!auth) {
+                showSyncDiagnostic('Firebase is not initialized yet. Please refresh the page.');
+                return;
+            }
+            const rawId = document.getElementById('auth-userid-input')?.value || '';
+            const password = document.getElementById('auth-password-input')?.value || '';
+            const email = formatUserIdToEmail(rawId);
+            if (!email) {
+                showToast('⚠️', 'Enter a valid User ID or email.');
+                return;
+            }
+            if (password.length < 6) {
+                showToast('⚠️', 'Password must be at least 6 characters.');
+                return;
+            }
+            try {
+                playKeyClick();
+                updateSyncBadge('saving', 'CREATING...');
+                await createUserWithEmailAndPassword(auth, email, password);
+                const diagBox = document.getElementById('sync-diagnostic-box');
+                if (diagBox) diagBox.classList.add('hidden');
+                showToast('✅', `Account created for ${rawId.trim()}! Syncing your data...`);
+            } catch (err) {
+                console.error('Sign up error:', err);
+                updateSyncBadge('offline', 'SIGN IN');
+                const msg = err.code === 'auth/email-already-in-use'
+                    ? 'That User ID already exists. Click SIGN IN instead.'
+                    : `${err.code || 'Error'}: ${err.message}`;
+                showSyncDiagnostic(msg);
+                showToast('⚠️', msg);
+            }
+        }
+
+        async function signOutAccount() {
+            if (!auth) return;
+            try {
+                playKeyClick();
+                await signOut(auth);
+                showToast('🔐', 'Signed out. Local copy remains safe on this device.');
+            } catch (err) {
+                showToast('⚠️', `Sign out error: ${err.message}`);
             }
         }
 
@@ -1328,8 +1390,8 @@
         async function pushStateToCloud(forceWrite = false) {
             saveLocalBackup();
             if (!db || !currentUser || !activeRoomId) {
-                showSyncDiagnostic('Cloud database is not signed in yet. Check Anonymous Auth & Firestore Database in Firebase Console.');
-                if (forceWrite) showToast('⚠️', 'Not signed in to Firebase yet. Open Cloud Sync panel.');
+                showSyncDiagnostic('Sign in with your User ID & Password to sync with Firebase.');
+                if (forceWrite) showToast('⚠️', 'Please sign in first inside Account Login & Cloud Sync.');
                 return false;
             }
             if (isApplyingRemoteSnapshot) {
@@ -1359,7 +1421,7 @@
                 // Automatic HTTPS REST API fallback (bypasses hanging WebChannel/SDK streams)
                 try {
                     const idToken = await currentUser.getIdToken();
-                    const restUrl = `https://firestore.googleapis.com/v1/projects/${DEFAULT_FIREBASE_CONFIG.projectId}/databases/default/documents/artifacts/${encodeURIComponent(getAppId())}/public/data/registers/${encodeURIComponent(activeRoomId)}`;
+                    const restUrl = `https://firestore.googleapis.com/v1/projects/${DEFAULT_FIREBASE_CONFIG.projectId}/databases/default/documents/artifacts/${encodeURIComponent(getAppId())}/users/${encodeURIComponent(activeRoomId)}/data/register`;
                     const res = await fetch(restUrl, {
                         method: 'PATCH',
                         headers: {
@@ -1395,7 +1457,7 @@
         async function forceVerifyCloudSave() {
             playKeyClick();
             showToast('🔄', 'Writing to Firebase server...');
-            showSyncDiagnostic(`Sending write request to Firebase Firestore... Path: artifacts/${getAppId()}/public/data/registers/${activeRoomId || 'unknown'}`);
+            showSyncDiagnostic(`Sending write request to Firebase Firestore... Path: artifacts/${getAppId()}/users/${activeRoomId || 'unknown'}/data/register`);
             const ok = await pushStateToCloud(true);
             if (!ok) {
                 openSyncModal();
@@ -1408,8 +1470,7 @@
         }
 
         function openSyncModal() {
-            const codeInput = document.getElementById('active-sync-code-display');
-            if (codeInput) codeInput.value = activeRoomId || 'Initializing...';
+            updateAuthUI(currentUser);
             document.getElementById('sync-modal').classList.remove('hidden');
         }
 
@@ -4193,6 +4254,9 @@
             toggleCategoryExpand,
             openSyncModal,
             closeSyncModal,
+            signInWithUserId,
+            signUpWithUserId,
+            signOutAccount,
             copySyncCode,
             linkCustomSyncCode,
             forceVerifyCloudSave,
