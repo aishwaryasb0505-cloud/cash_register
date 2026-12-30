@@ -281,7 +281,7 @@
                 <button onclick="changeMonth(-1)" title="Previous Month" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono-tech text-xs font-bold transition">◀</button>
                 <div class="px-3 py-1 text-center min-w-[125px]">
                     <div class="text-[9px] uppercase tracking-widest text-slate-400 font-mono-tech">ACTIVE PERIOD</div>
-                    <div id="active-month-label" class="text-xs sm:text-sm font-extrabold font-mono-tech text-emerald-400 tracking-wide">NOV 2026</div>
+                    <div id="active-month-label" class="text-xs sm:text-sm font-extrabold font-mono-tech text-emerald-400 tracking-wide">DEC 2026</div>
                 </div>
                 <button onclick="changeMonth(1)" title="Next Month" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono-tech text-xs font-bold transition">▶</button>
             </div>
@@ -315,7 +315,7 @@
     </header>
 
     <!-- Toast Notification Banner -->
-    <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-70 px-4 py-2.5 rounded-xl bg-slate-900 border border-emerald-500/60 text-emerald-200 text-xs font-mono-tech shadow-2xl flex items-center gap-2">
+    <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-slate-900 border border-emerald-500/60 text-emerald-200 text-xs font-mono-tech shadow-2xl flex items-center gap-2">
         <span id="toast-icon">🔔</span>
         <span id="toast-message">Ready</span>
     </div>
@@ -374,7 +374,7 @@
                         </div>
                     </div>
 
-                    <!-- Live Till Denomination Preview + Subtle Gap Period Indicator -->
+                    <!-- Live Till Denomination Preview + Last Updated Date/Time -->
                     <div id="vfd-breakdown-strip" class="mt-2.5 pt-2 border-t border-emerald-500/20 flex flex-wrap items-center justify-between gap-2 text-[11px] font-vfd text-emerald-300/90">
                         <span>READY — ENTER AMOUNT OR TAP CURRENCY IN DRAWER</span>
                     </div>
@@ -544,7 +544,7 @@
                                 <div class="text-center border-b-2 border-dashed border-slate-400 pb-2.5 mb-2.5">
                                     <div class="font-extrabold text-sm tracking-wider text-slate-900">CASH REGISTER POS</div>
                                     <div class="text-[10px] text-slate-600">PERSONAL EXPENSE & BANK LEDGER</div>
-                                    <div id="receipt-period-header" class="text-[11px] font-bold text-slate-800 mt-1">PERIOD: NOV 2026</div>
+                                    <div id="receipt-period-header" class="text-[11px] font-bold text-slate-800 mt-1">PERIOD: DEC 2026</div>
                                     <div class="text-[9px] text-slate-500 mt-0.5">SORTED: NEWEST TO OLDEST</div>
                                 </div>
 
@@ -580,7 +580,7 @@
                                 <div id="receipt-gap-tracker" class="text-center text-[9px] text-slate-600 mt-2 font-bold"></div>
 
                                 <div class="text-center text-[10px] text-slate-500 mt-2 pt-2 border-t border-dotted border-slate-400">
-                                    *** THANK YOU • USE REFUND / REMOVE TO ADJUST ***
+                                    *** THANK YOU • USE REFUND / CASHBACK / REMOVE ***
                                 </div>
                             </div>
                         </div>
@@ -650,9 +650,9 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="text-lg">📊</span>
-                        <h3 id="report-modal-title" class="text-base sm:text-lg font-extrabold text-white">MONTHLY Z-REPORT — NOV 2026</h3>
+                        <h3 id="report-modal-title" class="text-base sm:text-lg font-extrabold text-white">MONTHLY Z-REPORT — DEC 2026</h3>
                     </div>
-                    <p class="text-xs text-slate-400 font-mono-tech">Complete Category-Wise, Refund-Adjusted, Card-Wise & Expense-Wise Breakdown</p>
+                    <p class="text-xs text-slate-400 font-mono-tech">Complete Category-Wise, Refund/Cashback-Adjusted, Card-Wise & Expense-Wise Breakdown</p>
                 </div>
                 <div class="no-print-report flex flex-wrap items-center gap-1.5">
                     <button onclick="printReportPDF()" class="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono-tech font-extrabold text-[11px] shadow">🖨️ ALL REPORT PDF</button>
@@ -686,7 +686,7 @@
                     <div id="rep-kpi-spent" class="text-base sm:text-lg font-extrabold font-mono-tech text-rose-400 mt-0.5">₹0</div>
                 </div>
                 <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
-                    <div class="text-[10px] font-mono-tech text-slate-400">NET SPENT (AFTER REFUNDS/CREDITS)</div>
+                    <div class="text-[10px] font-mono-tech text-slate-400">NET SPENT (AFTER CREDITS)</div>
                     <div id="rep-kpi-actual-spent" class="text-base sm:text-lg font-extrabold font-mono-tech text-rose-400 mt-0.5">₹0</div>
                 </div>
                 <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
@@ -695,7 +695,7 @@
                 </div>
             </div>
 
-            <!-- Period Spend Tracker Strip (System-Date Gap Calculator) -->
+            <!-- Period Spend Tracker Strip (System-Date & Time Calculator) -->
             <div id="report-gap-tracker-strip" class="px-4 py-2 bg-slate-950 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tech"></div>
 
             <!-- Report Tabs -->
@@ -807,7 +807,7 @@
     <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
             <h3 class="text-base font-extrabold text-white">⚙️ Month Ledger & Backup Options</h3>
-            <p class="text-xs text-slate-400">Manage data for <strong id="reset-month-name" class="text-emerald-400">NOV 2026</strong> or import previously downloaded CSVs:</p>
+            <p class="text-xs text-slate-400">Manage data for <strong id="reset-month-name" class="text-emerald-400">DEC 2026</strong> or import previously downloaded CSVs:</p>
             <div class="space-y-2">
                 <label class="w-full py-2.5 px-4 rounded-xl bg-amber-500/20 hover:bg-amber-500 text-amber-200 hover:text-slate-950 border border-amber-500/40 font-bold text-xs text-left flex items-center justify-between cursor-pointer">
                     <span>📥 Load / Import All Payments CSV (.CSV)</span>
@@ -922,11 +922,20 @@
             { id: 'Others',        icon: '📦', short: 'OTHERS' }
         ];
 
+        const CASHBACK_RATES = [5, 10, 1.5, 1];
         const LOCAL_BACKUP_KEY = 'bharat_pos_inr_cloud_backup_v1';
 
         function getTodaySystemDate() {
             const now = new Date();
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function getCurrentSystemTimeLabel() {
+            return new Date().toLocaleTimeString('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            }).toUpperCase() + ' IST';
         }
 
         function getCurrentMonthKey() {
@@ -944,6 +953,22 @@
             return String(tx?.description || '').toLowerCase().includes('dudu');
         }
 
+        function isLinkedCreditEntry(tx) {
+            return Boolean(tx?.linkedExpenseId && (tx.isRefund || tx.isInsurance || tx.isCashback));
+        }
+
+        function getLinkedCreditTotal(transactions, parentId) {
+            return (transactions || [])
+                .filter(t => t.linkedExpenseId === parentId && (t.isRefund || t.isInsurance || t.isCashback))
+                .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+        }
+
+        function getParentNetAfterCredits(transactions, tx) {
+            if (!tx || tx.type !== 'expense') return 0;
+            const credits = getLinkedCreditTotal(transactions, tx.id);
+            return Math.max(0, (Number(tx.amount) || 0) - credits);
+        }
+
         function createEmptyTillCounts() {
             const counts = {};
             DENOMINATIONS.forEach(d => { counts[d.id] = 0; });
@@ -952,6 +977,7 @@
 
         function createSeededLedger(monthKey) {
             const sysToday = getTodaySystemDate();
+            const sysTime = getCurrentSystemTimeLabel();
             return {
                 tillCounts: {
                     n500: 6, n200: 5, n100: 6, n50: 4, n20: 5, n10: 5,
@@ -969,6 +995,7 @@
                         date: `${monthKey}-01`,
                         timestamp: Date.now() - 86400000,
                         entrySystemDate: sysToday,
+                        entrySystemTime: sysTime,
                         entrySystemTimestamp: Date.now() - 86400000,
                         breakdownText: 'Bank Budget (UPI • HDFC Bank) + ₹5,000 Till Cash',
                         tillDelta: {}
@@ -984,6 +1011,7 @@
                         date: `${monthKey}-03`,
                         timestamp: Date.now() - 43200000,
                         entrySystemDate: sysToday,
+                        entrySystemTime: sysTime,
                         entrySystemTimestamp: Date.now() - 43200000,
                         breakdownText: 'Paid via UPI (GPay)',
                         tillDelta: {}
@@ -1080,6 +1108,7 @@
                 tillCounts: prev.tillCounts,
                 transactions: prev.transactions
             };
+            syncDefaultDateInput();
             playKeyClick();
             updateUndoRedoButtons();
             renderAll();
@@ -1105,6 +1134,7 @@
                 tillCounts: next.tillCounts,
                 transactions: next.transactions
             };
+            syncDefaultDateInput();
             playKeyClick();
             updateUndoRedoButtons();
             renderAll();
@@ -1540,7 +1570,7 @@
                 const amt = Number(tx.amount) || 0;
                 if (tx.type === 'budget') {
                     budget += amt;
-                    if (tx.isRefund || tx.isInsurance) {
+                    if (tx.isRefund || tx.isInsurance || tx.isCashback) {
                         refundCredits += amt;
                     }
                     const descLow = `${tx.description || ''} ${tx.category || ''}`.toLowerCase();
@@ -1565,20 +1595,33 @@
             };
         }
 
-        // System-Date Entry Tracking & Gap-Period Spend Calculator
+        // System-Date & Time Entry Tracking + Gap-Period Spend Calculator
         function computeGapSpendStats(ledger) {
             const txs = (ledger.transactions || []).filter(t => t.type === 'expense');
             if (!txs.length) {
-                return { hasData: false, latestSysDate: null, prevSysDate: null, daysElapsed: 0, gapSpend: 0, gapCount: 0 };
+                return { hasData: false, latestSysDate: null, latestSysTime: null, prevSysDate: null, daysElapsed: 0, gapSpend: 0, gapCount: 0 };
             }
 
             const dateGroups = new Map();
+            let latestTs = 0;
+            let latestSysTime = null;
+
             txs.forEach(tx => {
                 const sd = tx.entrySystemDate || tx.date || getTodaySystemDate();
                 if (!dateGroups.has(sd)) dateGroups.set(sd, { sum: 0, count: 0 });
                 const g = dateGroups.get(sd);
                 g.sum += Number(tx.amount) || 0;
                 g.count += 1;
+
+                const ts = Number(tx.entrySystemTimestamp || tx.timestamp) || 0;
+                if (ts >= latestTs) {
+                    latestTs = ts;
+                    latestSysTime = tx.entrySystemTime || new Date(ts).toLocaleTimeString('en-IN', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: true
+                    }).toUpperCase() + ' IST';
+                }
             });
 
             const sortedDates = Array.from(dateGroups.keys()).sort((a, b) => b.localeCompare(a));
@@ -1596,6 +1639,7 @@
             return {
                 hasData: true,
                 latestSysDate,
+                latestSysTime,
                 prevSysDate,
                 daysElapsed,
                 gapSpend: latestGroup.sum,
@@ -1887,7 +1931,7 @@
                         }
                     }
 
-                    if (desc && !desc.endsWith(' Purchase') && !desc.endsWith(' Monthly Budget') && !tx.isRefund && !tx.isInsurance) {
+                    if (desc && !desc.endsWith(' Purchase') && !desc.endsWith(' Monthly Budget') && !tx.isRefund && !tx.isInsurance && !tx.isCashback) {
                         const key = desc.toLowerCase();
                         if (!merchantMap.has(key)) {
                             merchantMap.set(key, {
@@ -2210,6 +2254,7 @@
             const description = (descInput.value || '').trim() || defaultDesc;
             const txDate = dateInput.value || `${appData.activeMonthKey}-01`;
             const sysDate = getTodaySystemDate();
+            const sysTime = getCurrentSystemTimeLabel();
             const sysTs = Date.now();
 
             let breakdownText = '';
@@ -2244,6 +2289,7 @@
                     date: txDate,
                     timestamp: sysTs,
                     entrySystemDate: sysDate,
+                    entrySystemTime: sysTime,
                     entrySystemTimestamp: sysTs,
                     breakdownText,
                     tillDelta
@@ -2275,6 +2321,7 @@
                     date: txDate,
                     timestamp: sysTs,
                     entrySystemDate: sysDate,
+                    entrySystemTime: sysTime,
                     entrySystemTimestamp: sysTs,
                     breakdownText,
                     tillDelta
@@ -2294,7 +2341,7 @@
         }
 
         // ==========================================
-        // 6C. REFUND MODAL & 90% MEDICAL INSURANCE
+        // 6C. REFUND MODAL, 90% INSURANCE & CARD CASHBACK
         // ==========================================
         function openRefundModal(txId) {
             const ledger = getActiveLedger();
@@ -2361,6 +2408,7 @@
 
             const creditId = 'tx_ref_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
             const sysDate = getTodaySystemDate();
+            const sysTime = getCurrentSystemTimeLabel();
             const sysTs = Date.now();
             const parentTs = Number(tx.timestamp) || sysTs;
 
@@ -2376,6 +2424,7 @@
                 date: tx.date,
                 timestamp: parentTs + 1,
                 entrySystemDate: sysDate,
+                entrySystemTime: sysTime,
                 entrySystemTimestamp: sysTs,
                 isRefund: true,
                 linkedExpenseId: tx.id,
@@ -2410,6 +2459,7 @@
             const insAmt = Math.round(Number(tx.amount) * 0.90);
             const creditId = 'tx_ins_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
             const sysDate = getTodaySystemDate();
+            const sysTime = getCurrentSystemTimeLabel();
             const sysTs = Date.now();
             const parentTs = Number(tx.timestamp) || sysTs;
 
@@ -2425,6 +2475,7 @@
                 date: tx.date,
                 timestamp: parentTs + 1,
                 entrySystemDate: sysDate,
+                entrySystemTime: sysTime,
                 entrySystemTimestamp: sysTs,
                 isInsurance: true,
                 linkedExpenseId: tx.id,
@@ -2447,6 +2498,64 @@
             showToast('🏥', `Insurance 90% (+${formatINR(insAmt)}) credited to Health & Misc!`);
         }
 
+        function applyCardCashback(txId, pct) {
+            const ledger = getActiveLedger();
+            const txIdx = ledger.transactions.findIndex(t => t.id === txId);
+            const tx = txIdx !== -1 ? ledger.transactions[txIdx] : null;
+            if (!tx || tx.type !== 'expense' || (tx.paymentMode || '') !== 'CARD' || tx.cashbackApplied) return;
+
+            const rate = Number(pct);
+            const cbAmt = Math.round((Number(tx.amount) || 0) * (rate / 100));
+            if (cbAmt <= 0) {
+                showToast('⚠️', `Cashback at ${rate}% is less than ₹1.`);
+                return;
+            }
+
+            pushUndoSnapshot();
+
+            const creditId = 'tx_cb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const sysDate = getTodaySystemDate();
+            const sysTime = getCurrentSystemTimeLabel();
+            const sysTs = Date.now();
+            const parentTs = Number(tx.timestamp) || sysTs;
+
+            const creditTx = {
+                id: creditId,
+                type: 'budget',
+                amount: cbAmt,
+                category: tx.category,
+                refundCategory: tx.category,
+                description: `Cashback (${rate}%): ${tx.description}`,
+                paymentMode: 'CARD',
+                bankName: tx.bankName || '',
+                date: tx.date,
+                timestamp: parentTs + 1,
+                entrySystemDate: sysDate,
+                entrySystemTime: sysTime,
+                entrySystemTimestamp: sysTs,
+                isCashback: true,
+                cashbackRate: rate,
+                linkedExpenseId: tx.id,
+                breakdownText: `${rate}% Card Cashback for "${tx.description}" (${tx.bankName || 'Card'})`,
+                tillDelta: {}
+            };
+
+            // Insert immediately above its parent expense entry
+            ledger.transactions.splice(txIdx, 0, creditTx);
+
+            tx.cashbackApplied = true;
+            tx.cashbackRate = rate;
+            tx.cashbackCreditId = creditId;
+
+            playChaChing('budget');
+            renderAll();
+            if (!document.getElementById('report-modal').classList.contains('hidden')) {
+                renderReportModal();
+            }
+            pushStateToCloud();
+            showToast('🎁', `Applied ${rate}% cashback (+${formatINR(cbAmt)}) to ${tx.bankName || 'Card'}!`);
+        }
+
         function removeTransaction(txId) {
             const ledger = getActiveLedger();
             const idx = ledger.transactions.findIndex(t => t.id === txId);
@@ -2461,7 +2570,7 @@
                 });
             }
 
-            // If removing a linked refund or insurance credit, re-enable the corresponding button on the original expense
+            // If removing a linked refund, insurance, or cashback credit, re-enable the corresponding button on the parent expense
             if (tx.linkedExpenseId) {
                 const orig = ledger.transactions.find(t => t.id === tx.linkedExpenseId);
                 if (orig) {
@@ -2472,6 +2581,11 @@
                     if (tx.isInsurance && orig.insuranceCreditId === tx.id) {
                         orig.insuranceClaimed = false;
                         delete orig.insuranceCreditId;
+                    }
+                    if (tx.isCashback && orig.cashbackCreditId === tx.id) {
+                        orig.cashbackApplied = false;
+                        delete orig.cashbackRate;
+                        delete orig.cashbackCreditId;
                     }
                 }
             }
@@ -2647,6 +2761,45 @@
             if (subLabel) subLabel.textContent = formatINR(getPhysicalTillTotal(ledger));
         }
 
+        function renderCashbackButtonsHtml(tx, variant = 'dark') {
+            if (tx.type !== 'expense' || (tx.paymentMode || '') !== 'CARD') return '';
+            const disabled = Boolean(tx.cashbackApplied);
+            return CASHBACK_RATES.map(rate => {
+                const isSelected = disabled && Number(tx.cashbackRate) === rate;
+                const label = isSelected ? `${rate}%✓` : `${rate}%`;
+                if (variant === 'receipt') {
+                    return `
+                        <button
+                            onclick="applyCardCashback('${tx.id}', ${rate})"
+                            ${disabled ? 'disabled' : ''}
+                            title="${disabled ? 'Cashback already applied — remove credit to re-enable' : `Apply ${rate}% card cashback credit`}"
+                            class="no-print-receipt px-1 py-0.5 rounded font-bold text-[8px] transition shrink-0 ${
+                                disabled
+                                    ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                                    : 'bg-purple-100 hover:bg-purple-600 text-purple-800 hover:text-white'
+                            }"
+                        >
+                            ${label}
+                        </button>
+                    `;
+                }
+                return `
+                    <button
+                        onclick="applyCardCashback('${tx.id}', ${rate})"
+                        ${disabled ? 'disabled' : ''}
+                        title="${disabled ? 'Cashback already applied — remove credit to re-enable' : `Apply ${rate}% card cashback credit`}"
+                        class="px-1 py-0.5 rounded font-mono-tech text-[9px] font-bold transition shrink-0 ${
+                            disabled
+                                ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                                : 'bg-purple-600/20 hover:bg-purple-500 text-purple-300 hover:text-white'
+                        }"
+                    >
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+        }
+
         function renderReceipt() {
             const ledger = getActiveLedger();
             const totals = getLedgerTotals(ledger);
@@ -2673,8 +2826,8 @@
             if (gapEl) {
                 if (gapStats.hasData) {
                     gapEl.textContent = gapStats.prevSysDate
-                        ? `LAST ENTRY: ${gapStats.daysElapsed}d GAP • PERIOD SPEND: ${formatINR(gapStats.gapSpend)}`
-                        : `ENTRY DATE: ${gapStats.latestSysDate} • SPEND: ${formatINR(gapStats.gapSpend)}`;
+                        ? `LAST UPDATED: ${gapStats.latestSysDate} ${gapStats.latestSysTime || ''} (${gapStats.daysElapsed}d GAP) • SPEND: ${formatINR(gapStats.gapSpend)}`
+                        : `LAST UPDATED: ${gapStats.latestSysDate} ${gapStats.latestSysTime || ''} • SPEND: ${formatINR(gapStats.gapSpend)}`;
                 } else {
                     gapEl.textContent = '';
                 }
@@ -2692,20 +2845,20 @@
                     return (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0);
                 });
 
-            // Group linked refund / insurance credits immediately above their parent expense
+            // Group linked refund / insurance / cashback credits immediately above their parent expense
             const groupedReceipt = [];
             const placedIds = new Set();
             const creditByParent = new Map();
             filtered.forEach(tx => {
-                if (tx.linkedExpenseId && (tx.isRefund || tx.isInsurance)) {
+                if (isLinkedCreditEntry(tx)) {
                     if (!creditByParent.has(tx.linkedExpenseId)) creditByParent.set(tx.linkedExpenseId, []);
                     creditByParent.get(tx.linkedExpenseId).push(tx);
                 }
             });
             filtered.forEach(tx => {
                 if (placedIds.has(tx.id)) return;
-                if (tx.linkedExpenseId && (tx.isRefund || tx.isInsurance) && filtered.some(p => p.id === tx.linkedExpenseId)) {
-                    return; // Will be placed directly above its parent expense
+                if (isLinkedCreditEntry(tx) && filtered.some(p => p.id === tx.linkedExpenseId)) {
+                    return; // Placed directly above its parent expense
                 }
                 const linkedCredits = creditByParent.get(tx.id) || [];
                 linkedCredits.forEach(c => {
@@ -2729,9 +2882,20 @@
                 const isBudget = tx.type === 'budget';
                 const modeBadge = tx.paymentMode === 'UPI' ? '📱 UPI' : (tx.paymentMode === 'CARD' ? '💳 CARD' : '💵 CASH');
                 const isMedical = !isBudget && tx.category === 'Health & Misc';
-                const isLinkedCredit = Boolean(tx.linkedExpenseId && (tx.isRefund || tx.isInsurance));
+                const isLinkedCredit = isLinkedCreditEntry(tx);
+                const linkedCreditSum = !isBudget ? getLinkedCreditTotal(ledger.transactions, tx.id) : 0;
+                const pairNetAmt = !isBudget ? getParentNetAfterCredits(ledger.transactions, tx) : 0;
+
                 const connectorPrefix = isLinkedCredit
-                    ? `<span class="inline-block text-[9px] font-bold px-1 py-0.2 rounded mr-1 ${tx.isInsurance ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'}">↳ ${tx.isInsurance ? 'INS 90% FOR' : 'REFUND FOR'}</span>`
+                    ? `<span class="inline-block text-[9px] font-bold px-1 py-0.2 rounded mr-1 ${
+                        tx.isInsurance ? 'bg-sky-100 text-sky-800'
+                        : tx.isCashback ? 'bg-purple-100 text-purple-800'
+                        : 'bg-amber-100 text-amber-800'
+                    }">↳ ${tx.isInsurance ? 'INS 90% FOR' : tx.isCashback ? `CB ${tx.cashbackRate || ''}% FOR` : 'REFUND FOR'}</span>`
+                    : '';
+
+                const pairNetBadge = (!isBudget && linkedCreditSum > 0)
+                    ? `<div class="text-[9px] font-extrabold text-emerald-700 text-right">NET: ${formatINR(pairNetAmt)}</div>`
                     : '';
 
                 let actionButtons = '';
@@ -2750,6 +2914,7 @@
                             ${tx.refunded ? 'REFUNDED' : '↩ REFUND'}
                         </button>
                     `;
+                    actionButtons += renderCashbackButtonsHtml(tx, 'receipt');
                     if (isMedical) {
                         actionButtons += `
                             <button
@@ -2783,8 +2948,11 @@
                             <div class="font-bold text-slate-900 leading-snug">
                                 ${connectorPrefix}${escapeHtml(tx.description)}
                             </div>
-                            <div class="font-extrabold whitespace-nowrap ${isBudget ? 'text-emerald-700' : 'text-rose-700'}">
-                                ${isBudget ? '+' : '-'}${formatINR(tx.amount)}
+                            <div class="whitespace-nowrap">
+                                <div class="font-extrabold text-right ${isBudget ? 'text-emerald-700' : 'text-rose-700'}">
+                                    ${isBudget ? '+' : '-'}${formatINR(tx.amount)}
+                                </div>
+                                ${pairNetBadge}
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-600 mt-0.5">
@@ -2792,8 +2960,8 @@
                             <span class="font-bold">${modeBadge}${tx.bankName ? ' • ' + escapeHtml(tx.bankName) : ''}</span>
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-1 mt-1">
-                            <span class="text-[9px] text-slate-500 truncate max-w-[120px]">${escapeHtml(tx.breakdownText || '')}</span>
-                            <div class="flex items-center gap-1">
+                            <span class="text-[9px] text-slate-500 truncate max-w-[110px]">${escapeHtml(tx.breakdownText || '')}</span>
+                            <div class="flex flex-wrap items-center gap-1">
                                 ${actionButtons}
                             </div>
                         </div>
@@ -2837,8 +3005,8 @@
             totalBudgetEl.textContent = formatINR(totals.budget);
             totalSpentEl.textContent = formatINR(totals.spent);
 
-            const gapBadge = gapStats.hasData && gapStats.prevSysDate
-                ? `<span class="text-amber-300/90">LAST: ${gapStats.daysElapsed}d ago • GAP SPEND: ${formatINR(gapStats.gapSpend)}</span>`
+            const gapBadge = gapStats.hasData
+                ? `<span class="text-amber-300/90">UPDATED: ${escapeHtml(gapStats.latestSysDate)} ${escapeHtml(gapStats.latestSysTime || '')}${gapStats.prevSysDate ? ` (${gapStats.daysElapsed}d GAP)` : ''}</span>`
                 : '';
 
             if (stagedAmount <= 0) {
@@ -2955,21 +3123,16 @@
             }
             document.getElementById('rep-kpi-remaining').textContent = formatINR(totals.remaining);
 
-            // Gap-period tracker strip
+            // Gap-period tracker strip (with Date + Time)
             const gapStrip = document.getElementById('report-gap-tracker-strip');
             if (gapStrip) {
-                if (gapStats.hasData && gapStats.prevSysDate) {
+                if (gapStats.hasData) {
                     gapStrip.innerHTML = `
-                        <span class="text-slate-400">SYSTEM-DATE TRACKER: <strong class="text-amber-300">${gapStats.daysElapsed} day(s)</strong> since previous entry (${escapeHtml(gapStats.prevSysDate)})</span>
-                        <span class="text-emerald-300 font-bold">PERIOD SPEND (${escapeHtml(gapStats.latestSysDate)}): ${formatINR(gapStats.gapSpend)} (${gapStats.gapCount} tx)</span>
-                    `;
-                } else if (gapStats.hasData) {
-                    gapStrip.innerHTML = `
-                        <span class="text-slate-400">SYSTEM-DATE TRACKER: First entry batch recorded on <strong class="text-slate-200">${escapeHtml(gapStats.latestSysDate)}</strong></span>
-                        <span class="text-emerald-300 font-bold">PERIOD SPEND: ${formatINR(gapStats.gapSpend)}</span>
+                        <span class="text-slate-400">LAST UPDATED: <strong class="text-amber-300">${escapeHtml(gapStats.latestSysDate)} ${escapeHtml(gapStats.latestSysTime || '')}</strong>${gapStats.prevSysDate ? ` • ${gapStats.daysElapsed}d since ${escapeHtml(gapStats.prevSysDate)}` : ''}</span>
+                        <span class="text-emerald-300 font-bold">PERIOD SPEND: ${formatINR(gapStats.gapSpend)} (${gapStats.gapCount} tx)</span>
                     `;
                 } else {
-                    gapStrip.innerHTML = `<span class="text-slate-500">SYSTEM-DATE TRACKER: No expense entries yet.</span>`;
+                    gapStrip.innerHTML = `<span class="text-slate-500">LAST UPDATED: No expense entries yet.</span>`;
                 }
             }
 
@@ -2979,19 +3142,19 @@
 
             const catSummary = CATEGORIES.map(cat => {
                 const catExpenses = expenses.filter(e => e.category === cat.id);
-                const catRefunds = budgets.filter(b => (b.isRefund || b.isInsurance) && (b.refundCategory === cat.id || b.category === cat.id));
+                const catCredits = budgets.filter(b => (b.isRefund || b.isInsurance || b.isCashback) && (b.refundCategory === cat.id || b.category === cat.id));
                 const sum = catExpenses.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
-                const refundSum = catRefunds.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
+                const refundSum = catCredits.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
                 const netSum = Math.max(0, sum - refundSum);
                 const maxItem = catExpenses.reduce((m, i) => Math.max(m, Number(i.amount) || 0), 0);
                 const pct = totals.spent > 0 ? ((sum / totals.spent) * 100).toFixed(1) : '0.0';
-                const combinedItems = [...catExpenses, ...catRefunds].sort((a, b) =>
+                const combinedItems = [...catExpenses, ...catCredits].sort((a, b) =>
                     String(b.date || '').localeCompare(String(a.date || '')) || (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0)
                 );
                 return {
                     ...cat,
                     count: catExpenses.length,
-                    refundCount: catRefunds.length,
+                    refundCount: catCredits.length,
                     sum,
                     refundSum,
                     netSum,
@@ -3050,7 +3213,6 @@
             const duduNet = duduExp - duduCred;
             const isDuduExpanded = expandedCategories.has('__DUDU__');
 
-            // Sort DUDU transactions newest-first, then group linked refunds/insurance directly above parent expense
             const duduSorted = [...duduTxs].sort((a, b) => {
                 const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
                 if (dateCmp !== 0) return dateCmp;
@@ -3060,14 +3222,14 @@
             const duduPlaced = new Set();
             const duduCreditsByParent = new Map();
             duduSorted.forEach(tx => {
-                if (tx.linkedExpenseId && (tx.isRefund || tx.isInsurance)) {
+                if (isLinkedCreditEntry(tx)) {
                     if (!duduCreditsByParent.has(tx.linkedExpenseId)) duduCreditsByParent.set(tx.linkedExpenseId, []);
                     duduCreditsByParent.get(tx.linkedExpenseId).push(tx);
                 }
             });
             duduSorted.forEach(tx => {
                 if (duduPlaced.has(tx.id)) return;
-                if (tx.linkedExpenseId && (tx.isRefund || tx.isInsurance) && duduSorted.some(p => p.id === tx.linkedExpenseId)) {
+                if (isLinkedCreditEntry(tx) && duduSorted.some(p => p.id === tx.linkedExpenseId)) {
                     return;
                 }
                 const linkedCredits = duduCreditsByParent.get(tx.id) || [];
@@ -3093,7 +3255,7 @@
                                 </div>
                                 <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono-tech">
                                     <span class="text-rose-400">EXP: -${formatINR(duduExp)}</span>
-                                    <span class="text-emerald-400">REF: +${formatINR(duduCred)}</span>
+                                    <span class="text-emerald-400">CR: +${formatINR(duduCred)}</span>
                                     <span class="font-extrabold text-slate-200 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-700">
                                         NET: ${formatINR(Math.abs(duduNet))}
                                     </span>
@@ -3107,9 +3269,15 @@
                                     : duduGrouped.map(tx => {
                                         const isCredit = tx.type === 'budget';
                                         const isMed = !isCredit && tx.category === 'Health & Misc';
-                                        const isLinkedCredit = Boolean(tx.linkedExpenseId && (tx.isRefund || tx.isInsurance));
+                                        const isLinkedCredit = isLinkedCreditEntry(tx);
+                                        const linkedSum = !isCredit ? getLinkedCreditTotal(allTransactions, tx.id) : 0;
+                                        const pairNet = !isCredit ? getParentNetAfterCredits(allTransactions, tx) : 0;
                                         const connectorPrefix = isLinkedCredit
-                                            ? `<span class="inline-block text-[9px] font-bold px-1 py-0.2 rounded mr-1 ${tx.isInsurance ? 'bg-sky-500/20 text-sky-300' : 'bg-amber-500/20 text-amber-300'}">↳ ${tx.isInsurance ? 'INS 90% FOR' : 'REFUND FOR'}</span>`
+                                            ? `<span class="inline-block text-[9px] font-bold px-1 py-0.2 rounded mr-1 ${
+                                                tx.isInsurance ? 'bg-sky-500/20 text-sky-300'
+                                                : tx.isCashback ? 'bg-purple-500/20 text-purple-300'
+                                                : 'bg-amber-500/20 text-amber-300'
+                                            }">↳ ${tx.isInsurance ? 'INS 90% FOR' : tx.isCashback ? `CB ${tx.cashbackRate || ''}% FOR` : 'REFUND FOR'}</span>`
                                             : '';
                                         return `
                                             <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800/80 rounded-lg px-2.5 py-2 text-[11px] font-mono-tech ${isLinkedCredit ? 'border-l-2 border-l-amber-400/80 bg-amber-950/15' : ''}">
@@ -3117,12 +3285,14 @@
                                                     <div class="font-bold text-white truncate">${connectorPrefix}${escapeHtml(tx.description)}</div>
                                                     <div class="text-[10px] text-slate-400">${escapeHtml(tx.date)} • ${escapeHtml(tx.category)} • ${escapeHtml(tx.paymentMode || 'CASH')}${tx.bankName ? ' • ' + escapeHtml(tx.bankName) : ''}</div>
                                                 </div>
-                                                <div class="flex items-center gap-1.5">
+                                                <div class="flex flex-wrap items-center gap-1.5">
                                                     <span class="font-extrabold whitespace-nowrap ${isCredit ? 'text-emerald-400' : 'text-rose-400'}">${isCredit ? '+' : '-'}${formatINR(tx.amount)}</span>
+                                                    ${!isCredit && linkedSum > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-bold whitespace-nowrap">NET: ${formatINR(pairNet)}</span>` : ''}
                                                     ${!isCredit ? `
                                                         <button onclick="openRefundModal('${tx.id}')" ${tx.refunded ? 'disabled' : ''} class="px-1.5 py-0.5 rounded text-[9px] font-bold ${tx.refunded ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-amber-600/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950'}">
                                                             ${tx.refunded ? 'REFUNDED' : '↩ REFUND'}
                                                         </button>
+                                                        ${renderCashbackButtonsHtml(tx, 'dark')}
                                                         ${isMed ? `
                                                             <button onclick="claimInsurance90('${tx.id}')" ${tx.insuranceClaimed ? 'disabled' : ''} class="px-1.5 py-0.5 rounded text-[9px] font-bold ${tx.insuranceClaimed ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-sky-600/20 hover:bg-sky-500 text-sky-300 hover:text-white'}">
                                                                 ${tx.insuranceClaimed ? 'INS CLAIMED' : '🏥 INS 90%'}
@@ -3145,7 +3315,7 @@
                 <div class="space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-300">EXPENSE CATEGORY-WISE BREAKDOWN (CLICK TO EXPAND)</div>
-                        <div class="text-xs font-mono-tech text-rose-400 font-bold">SPENT: ${formatINR(totals.spent)} | REFUNDS: +${formatINR(totals.refundCredits)} | NET: ${formatINR(totals.netSpentAfterRefunds)}</div>
+                        <div class="text-xs font-mono-tech text-rose-400 font-bold">SPENT: ${formatINR(totals.spent)} | CREDITS: +${formatINR(totals.refundCredits)} | NET: ${formatINR(totals.netSpentAfterRefunds)}</div>
                     </div>
                     ${catSummary.map(row => {
                         const isExpanded = expandedCategories.has(row.id);
@@ -3166,7 +3336,7 @@
                                     <div class="text-right font-mono-tech">
                                         <div class="text-sm font-extrabold text-rose-400">
                                             ${formatINR(row.netSum)}
-                                            ${row.refundSum > 0 ? `<span class="text-[11px] text-emerald-400 font-bold ml-1">(+${formatINR(row.refundSum)} refund)</span>` : ''}
+                                            ${row.refundSum > 0 ? `<span class="text-[11px] text-emerald-400 font-bold ml-1">(+${formatINR(row.refundSum)} credit)</span>` : ''}
                                         </div>
                                         <div class="text-[10px] text-slate-400">
                                             Gross: ${formatINR(row.sum)} • ${row.pct}% of spend
@@ -3184,18 +3354,22 @@
                                         : row.combinedItems.map(tx => {
                                             const isCredit = tx.type === 'budget';
                                             const isMed = !isCredit && tx.category === 'Health & Misc';
+                                            const linkedSum = !isCredit ? getLinkedCreditTotal(allTransactions, tx.id) : 0;
+                                            const pairNet = !isCredit ? getParentNetAfterCredits(allTransactions, tx) : 0;
                                             return `
                                                 <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800/80 rounded-lg px-2.5 py-2 text-[11px] font-mono-tech">
                                                     <div class="min-w-0 flex-1">
                                                         <div class="font-bold text-white truncate">${escapeHtml(tx.description)}</div>
                                                         <div class="text-[10px] text-slate-400">${escapeHtml(tx.date)} • ${escapeHtml(tx.paymentMode || 'CASH')}${tx.bankName ? ' • ' + escapeHtml(tx.bankName) : ''}</div>
                                                     </div>
-                                                    <div class="flex items-center gap-1.5">
+                                                    <div class="flex flex-wrap items-center gap-1.5">
                                                         <span class="font-extrabold whitespace-nowrap ${isCredit ? 'text-emerald-400' : 'text-rose-400'}">${isCredit ? '+' : '-'}${formatINR(tx.amount)}</span>
+                                                        ${!isCredit && linkedSum > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-bold whitespace-nowrap">NET: ${formatINR(pairNet)}</span>` : ''}
                                                         ${!isCredit ? `
                                                             <button onclick="openRefundModal('${tx.id}')" ${tx.refunded ? 'disabled' : ''} class="px-1.5 py-0.5 rounded text-[9px] font-bold ${tx.refunded ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-amber-600/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950'}">
                                                                 ${tx.refunded ? 'REFUNDED' : '↩ REFUND'}
                                                             </button>
+                                                            ${renderCashbackButtonsHtml(tx, 'dark')}
                                                             ${isMed ? `
                                                                 <button onclick="claimInsurance90('${tx.id}')" ${tx.insuranceClaimed ? 'disabled' : ''} class="px-1.5 py-0.5 rounded text-[9px] font-bold ${tx.insuranceClaimed ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-sky-600/20 hover:bg-sky-500 text-sky-300 hover:text-white'}">
                                                                     ${tx.insuranceClaimed ? 'INS CLAIMED' : '🏥 INS 90%'}
@@ -3229,7 +3403,7 @@
                 ${duduSectionHtml}
             `;
 
-            // Tab 2: All Entries Ledger (with separate DUDU column + Refund/Ins actions)
+            // Tab 2: All Entries Ledger (with separate DUDU column + Refund/Cashback/Ins actions + Pair NET)
             const searchQ = (document.getElementById('rep-search-input')?.value || '').toLowerCase();
             const typeFilter = document.getElementById('rep-type-filter')?.value || 'ALL';
             const catFilter = document.getElementById('rep-cat-filter')?.value || 'ALL';
@@ -3254,19 +3428,18 @@
                 return b.date.localeCompare(a.date) || (b.timestamp - a.timestamp);
             });
 
-            // Group linked refund / insurance credits immediately above their parent expense in All Entries Ledger
             const groupedLedger = [];
             const ledgerPlaced = new Set();
             const ledgerCreditsByParent = new Map();
             filteredExp.forEach(tx => {
-                if (tx.linkedExpenseId && (tx.isRefund || tx.isInsurance)) {
+                if (isLinkedCreditEntry(tx)) {
                     if (!ledgerCreditsByParent.has(tx.linkedExpenseId)) ledgerCreditsByParent.set(tx.linkedExpenseId, []);
                     ledgerCreditsByParent.get(tx.linkedExpenseId).push(tx);
                 }
             });
             filteredExp.forEach(tx => {
                 if (ledgerPlaced.has(tx.id)) return;
-                if (tx.linkedExpenseId && (tx.isRefund || tx.isInsurance) && filteredExp.some(p => p.id === tx.linkedExpenseId)) {
+                if (isLinkedCreditEntry(tx) && filteredExp.some(p => p.id === tx.linkedExpenseId)) {
                     return;
                 }
                 const credits = ledgerCreditsByParent.get(tx.id) || [];
@@ -3301,23 +3474,29 @@
                                 const isBudget = tx.type === 'budget';
                                 const isDudu = isDuduEntry(tx);
                                 const isMed = !isBudget && tx.category === 'Health & Misc';
-                                const isLinkedCredit = Boolean(tx.linkedExpenseId && (tx.isRefund || tx.isInsurance));
+                                const isLinkedCredit = isLinkedCreditEntry(tx);
+                                const linkedCreditSum = !isBudget ? getLinkedCreditTotal(allTransactions, tx.id) : 0;
+                                const pairNetAmt = !isBudget ? getParentNetAfterCredits(allTransactions, tx) : 0;
                                 const isSalary = isBudget && `${tx.description || ''} ${tx.category || ''}`.toLowerCase().includes('salary');
                                 const typeBadge = isBudget
                                     ? (tx.isInsurance
                                         ? '<span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">INS 90%</span>'
-                                        : tx.isRefund
-                                            ? '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">REFUND</span>'
-                                            : isSalary
-                                                ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">SALARY</span>'
-                                                : '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">CREDIT</span>')
+                                        : tx.isCashback
+                                            ? `<span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-bold">CB ${tx.cashbackRate || ''}%</span>`
+                                            : tx.isRefund
+                                                ? '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">REFUND</span>'
+                                                : isSalary
+                                                    ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">SALARY</span>'
+                                                    : '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">CREDIT</span>')
                                     : '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">EXPENSE</span>';
                                 return `
                                 <tr class="hover:bg-slate-800/40 ${isLinkedCredit ? 'bg-amber-950/15 border-l-2 border-l-amber-400' : ''}">
                                     <td class="p-3 font-mono-tech text-slate-300 whitespace-nowrap">${escapeHtml(tx.date)}</td>
                                     <td class="p-3 font-mono-tech whitespace-nowrap">${typeBadge}</td>
                                     <td class="p-3 font-semibold text-white">
-                                        <div>${isLinkedCredit ? `<span class="text-[10px] font-mono-tech mr-1 ${tx.isInsurance ? 'text-sky-300' : 'text-amber-300'}">↳ ${tx.isInsurance ? 'INS 90% FOR:' : 'REFUND FOR:'}</span>` : ''}${escapeHtml(tx.description)}</div>
+                                        <div>${isLinkedCredit ? `<span class="text-[10px] font-mono-tech mr-1 ${
+                                            tx.isInsurance ? 'text-sky-300' : tx.isCashback ? 'text-purple-300' : 'text-amber-300'
+                                        }">↳ ${tx.isInsurance ? 'INS 90% FOR:' : tx.isCashback ? `CB ${tx.cashbackRate || ''}% FOR:` : 'REFUND FOR:'}</span>` : ''}${escapeHtml(tx.description)}</div>
                                         <div class="text-[10px] text-slate-400 font-mono-tech">${escapeHtml(tx.breakdownText || '')}</div>
                                     </td>
                                     <td class="p-3 font-mono-tech text-slate-300">${escapeHtml(tx.category)}</td>
@@ -3325,16 +3504,20 @@
                                         <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-[10px]">${escapeHtml(tx.paymentMode)}</span>
                                         <span class="text-slate-400 text-[11px] ml-1">${escapeHtml(tx.bankName || '')}</span>
                                     </td>
-                                    <td class="p-3 text-right font-mono-tech font-extrabold ${isBudget ? 'text-emerald-400' : 'text-rose-400'} whitespace-nowrap">${isBudget ? '+' : '-'}${formatINR(tx.amount)}</td>
+                                    <td class="p-3 text-right font-mono-tech font-extrabold whitespace-nowrap">
+                                        <div class="${isBudget ? 'text-emerald-400' : 'text-rose-400'}">${isBudget ? '+' : '-'}${formatINR(tx.amount)}</div>
+                                        ${!isBudget && linkedCreditSum > 0 ? `<div class="text-[9px] text-emerald-400 font-bold">NET: ${formatINR(pairNetAmt)}</div>` : ''}
+                                    </td>
                                     <td class="p-3 text-right font-mono-tech whitespace-nowrap ${isDudu ? (isBudget ? 'text-emerald-400 font-bold' : 'text-amber-300 font-bold') : 'text-slate-600'}">
                                         ${isDudu ? `${isBudget ? '+' : '-'}${formatINR(tx.amount)}` : '—'}
                                     </td>
                                     <td class="p-3 text-center no-print-report">
-                                        <div class="flex items-center justify-center gap-1">
+                                        <div class="flex flex-wrap items-center justify-center gap-1">
                                             ${!isBudget ? `
                                                 <button onclick="openRefundModal('${tx.id}')" ${tx.refunded ? 'disabled' : ''} class="px-1.5 py-1 rounded font-mono-tech text-[9px] font-bold ${tx.refunded ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-amber-600/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950'}">
                                                     ${tx.refunded ? 'REFUNDED' : '↩ REF'}
                                                 </button>
+                                                ${renderCashbackButtonsHtml(tx, 'dark')}
                                                 ${isMed ? `
                                                     <button onclick="claimInsurance90('${tx.id}')" ${tx.insuranceClaimed ? 'disabled' : ''} class="px-1.5 py-1 rounded font-mono-tech text-[9px] font-bold ${tx.insuranceClaimed ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-sky-600/20 hover:bg-sky-500 text-sky-300 hover:text-white'}">
                                                         ${tx.insuranceClaimed ? 'INS OK' : '🏥 90%'}
@@ -3410,7 +3593,10 @@
                                         </div>
                                         <div class="border-t border-slate-800/90 pt-2 space-y-1.5">
                                             <div class="text-[10px] font-mono-tech uppercase text-slate-400">INDIVIDUAL CARD SWIPES (${escapeHtml(b.bankName)}):</div>
-                                            ${b.transactions.map(tx => `
+                                            ${b.transactions.map(tx => {
+                                                const linkedSum = getLinkedCreditTotal(allTransactions, tx.id);
+                                                const pairNet = getParentNetAfterCredits(allTransactions, tx);
+                                                return `
                                                 <div class="flex items-center justify-between text-[11px] font-mono-tech bg-slate-900/70 px-2.5 py-1.5 rounded-lg">
                                                     <div class="truncate pr-2">
                                                         <span class="text-slate-400">${escapeHtml(tx.date)}</span>
@@ -3418,9 +3604,12 @@
                                                         <span class="text-white font-semibold">${escapeHtml(tx.description)}</span>
                                                         <span class="text-slate-400 text-[10px] ml-1">(${escapeHtml(tx.category)})</span>
                                                     </div>
-                                                    <span class="text-sky-300 font-bold whitespace-nowrap">${formatINR(tx.amount)}</span>
+                                                    <div class="text-right whitespace-nowrap">
+                                                        <span class="text-sky-300 font-bold">${formatINR(tx.amount)}</span>
+                                                        ${linkedSum > 0 ? `<span class="text-emerald-400 text-[9px] ml-1.5 font-bold">NET: ${formatINR(pairNet)}</span>` : ''}
+                                                    </div>
                                                 </div>
-                                            `).join('')}
+                                            `;}).join('')}
                                         </div>
                                     </div>
                                 `).join('')}
@@ -3477,7 +3666,7 @@
             const periodLabel = formatMonthLabel(appData.activeMonthKey);
 
             const rows = [
-                ['Section', 'Category', 'Period', 'Entry Count', 'Gross Spent (INR)', 'Refunds/Ins Credits (INR)', 'Net Amount (INR)', 'Share (%)']
+                ['Section', 'Category', 'Period', 'Entry Count', 'Gross Spent (INR)', 'Refunds/Ins/Cashback (INR)', 'Net Amount (INR)', 'Share (%)']
             ];
 
             rows.push(['"BUDGET & CREDITS"', '"Salary Budget"', `"${periodLabel}"`, salaryCredits.length, 0, 0, totals.salaryBudget, totals.budget > 0 ? `${((totals.salaryBudget / totals.budget) * 100).toFixed(1)}%` : '0.0%']);
@@ -3487,7 +3676,7 @@
 
             CATEGORIES.forEach(cat => {
                 const items = expenses.filter(e => e.category === cat.id);
-                const catRef = budgets.filter(b => (b.isRefund || b.isInsurance) && (b.refundCategory === cat.id || b.category === cat.id));
+                const catRef = budgets.filter(b => (b.isRefund || b.isInsurance || b.isCashback) && (b.refundCategory === cat.id || b.category === cat.id));
                 const sum = items.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
                 const refSum = catRef.reduce((acc, i) => acc + (Number(i.amount) || 0), 0);
                 const netSum = Math.max(0, sum - refSum);
@@ -3675,12 +3864,12 @@
             const cardData = getCardWiseBankBreakdown(expenses);
 
             let text = `CASH REGISTER MONTHLY REPORT — ${formatMonthLabel(appData.activeMonthKey)}\n`;
-            text += `Monthly Budget: ${formatINR(totals.budget)} | Gross Spent: ${formatINR(totals.spent)} | Refunds/Ins: +${formatINR(totals.refundCredits)} | Net Spent: ${formatINR(totals.netSpentAfterRefunds)} | Balance Left: ${formatINR(totals.remaining)}\n\n`;
+            text += `Monthly Budget: ${formatINR(totals.budget)} | Gross Spent: ${formatINR(totals.spent)} | Credits (Ref/Ins/CB): +${formatINR(totals.refundCredits)} | Net Spent: ${formatINR(totals.netSpentAfterRefunds)} | Balance Left: ${formatINR(totals.remaining)}\n\n`;
             text += `CATEGORY-WISE SUMMARY:\n`;
             CATEGORIES.forEach(cat => {
                 const sum = expenses.filter(e => e.category === cat.id).reduce((s, e) => s + e.amount, 0);
-                const ref = budgets.filter(b => (b.isRefund || b.isInsurance) && (b.refundCategory === cat.id || b.category === cat.id)).reduce((s, b) => s + b.amount, 0);
-                if (sum > 0 || ref > 0) text += `- ${cat.id}: ${formatINR(Math.max(0, sum - ref))}${ref > 0 ? ` (Gross ${formatINR(sum)}, Refund +${formatINR(ref)})` : ''}\n`;
+                const ref = budgets.filter(b => (b.isRefund || b.isInsurance || b.isCashback) && (b.refundCategory === cat.id || b.category === cat.id)).reduce((s, b) => s + b.amount, 0);
+                if (sum > 0 || ref > 0) text += `- ${cat.id}: ${formatINR(Math.max(0, sum - ref))}${ref > 0 ? ` (Gross ${formatINR(sum)}, Credit +${formatINR(ref)})` : ''}\n`;
             });
             if (cardData.banks.length > 0) {
                 text += `\nCARD-WISE SPEND & PAYMENTS BY BANK:\n`;
@@ -3926,6 +4115,10 @@
                 tillCounts: createEmptyTillCounts(),
                 transactions: []
             };
+            const typeFilter = document.getElementById('receipt-type-filter');
+            const catFilter = document.getElementById('receipt-category-filter');
+            if (typeFilter) typeFilter.value = 'ALL';
+            if (catFilter) catFilter.value = 'ALL';
             closeResetConfirm();
             renderAll();
             pushStateToCloud(true);
@@ -4023,6 +4216,7 @@
                     let importedCount = 0;
                     let lastImportedMonth = '';
                     const importBaseTs = Date.now();
+                    const sysTime = getCurrentSystemTimeLabel();
 
                     for (let i = 0; i < lines.length; i++) {
                         const cols = parseCSVLine(lines[i]);
@@ -4050,7 +4244,7 @@
                             modeStr = cols[5] || 'CASH';
                             bankStr = cols[6] || '';
                             amtRaw = cols[7];
-                            notesStr = cols[8] || '';
+                            notesStr = (cols.length >= 10 ? cols[9] : cols[8]) || '';
                         } else {
                             continue;
                         }
@@ -4081,6 +4275,7 @@
                             importOrder: i,
                             timestamp: importBaseTs + (lines.length - i) * 10,
                             entrySystemDate: getTodaySystemDate(),
+                            entrySystemTime: sysTime,
                             entrySystemTimestamp: importBaseTs,
                             breakdownText: notesStr || `Imported from CSV (${normalizedMode}${bankStr ? ' • ' + bankStr : ''})`,
                             tillDelta: {}
@@ -4190,6 +4385,7 @@
             toggleRefundAmountMode,
             confirmRefund,
             claimInsurance90,
+            applyCardCashback,
             toggleCategoryExpand,
             openSyncModal,
             closeSyncModal,
