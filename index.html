@@ -969,6 +969,52 @@
             return Math.max(0, (Number(tx.amount) || 0) - credits);
         }
 
+        function getLinkedRefundTotal(transactions, parentId) {
+            return (transactions || [])
+                .filter(t => t.linkedExpenseId === parentId && t.isRefund)
+                .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+        }
+
+        function recalculateLinkedCashback(ledger, parentTx) {
+            if (!parentTx || parentTx.type !== 'expense' || !parentTx.cashbackApplied || !parentTx.cashbackCreditId) {
+                return { adjusted: false, removed: false, newAmt: 0 };
+            }
+
+            const cbIdx = ledger.transactions.findIndex(t => t.id === parentTx.cashbackCreditId && t.isCashback);
+            if (cbIdx === -1) return { adjusted: false, removed: false, newAmt: 0 };
+
+            const cbTx = ledger.transactions[cbIdx];
+            const rate = Number(cbTx.cashbackRate || parentTx.cashbackRate || 0);
+            const refundTotal = getLinkedRefundTotal(ledger.transactions, parentTx.id);
+            const netBase = Math.max(0, (Number(parentTx.amount) || 0) - refundTotal);
+            const newCbAmt = Math.round(netBase * (rate / 100));
+
+            if (newCbAmt <= 0) {
+                ledger.transactions.splice(cbIdx, 1);
+                parentTx.cashbackApplied = false;
+                delete parentTx.cashbackRate;
+                delete parentTx.cashbackCreditId;
+                return { adjusted: true, removed: true, newAmt: 0 };
+            }
+
+            const oldAmt = Number(cbTx.amount) || 0;
+            if (oldAmt !== newCbAmt) {
+                cbTx.amount = newCbAmt;
+                cbTx.entrySystemDate = getTodaySystemDate();
+                cbTx.entrySystemTime = getCurrentSystemTimeLabel();
+                cbTx.entrySystemTimestamp = Date.now();
+                cbTx.description = refundTotal > 0
+                    ? `Cashback (${rate}% on ${formatINR(netBase)} net): ${parentTx.description}`
+                    : `Cashback (${rate}%): ${parentTx.description}`;
+                cbTx.breakdownText = refundTotal > 0
+                    ? `${rate}% Card Cashback adjusted after ${formatINR(refundTotal)} refund (Base: ${formatINR(netBase)})`
+                    : `${rate}% Card Cashback for "${parentTx.description}" (${parentTx.bankName || 'Card'})`;
+                return { adjusted: true, removed: false, oldAmt, newAmt: newCbAmt };
+            }
+
+            return { adjusted: false, removed: false, newAmt: newCbAmt };
+        }
+
         function createEmptyTillCounts() {
             const counts = {};
             DENOMINATIONS.forEach(d => { counts[d.id] = 0; });
@@ -2438,6 +2484,8 @@
             tx.refunded = true;
             tx.refundCreditId = creditId;
 
+            const cbUpdate = recalculateLinkedCashback(ledger, tx);
+
             closeRefundModal();
             playChaChing('budget');
             renderAll();
@@ -2445,7 +2493,14 @@
                 renderReportModal();
             }
             pushStateToCloud();
-            showToast('↩️', `Refunded +${formatINR(refundAmt)} back to ${tx.category}!`);
+
+            let toastMsg = `Refunded +${formatINR(refundAmt)} back to ${tx.category}!`;
+            if (cbUpdate.removed) {
+                toastMsg += ' Cashback removed (full refund).';
+            } else if (cbUpdate.adjusted) {
+                toastMsg += ` Cashback adjusted ${formatINR(cbUpdate.oldAmt)} → ${formatINR(cbUpdate.newAmt)}.`;
+            }
+            showToast('↩️', toastMsg);
         }
 
         function claimInsurance90(txId) {
@@ -2505,9 +2560,13 @@
             if (!tx || tx.type !== 'expense' || (tx.paymentMode || '') !== 'CARD' || tx.cashbackApplied) return;
 
             const rate = Number(pct);
-            const cbAmt = Math.round((Number(tx.amount) || 0) * (rate / 100));
-            if (cbAmt <= 0) {
-                showToast('⚠️', `Cashback at ${rate}% is less than ₹1.`);
+            const refundTotal = getLinkedRefundTotal(ledger.transactions, tx.id);
+            const netBase = Math.max(0, (Number(tx.amount) || 0) - refundTotal);
+            const cbAmt = Math.round(netBase * (rate / 100));
+            if (netBase <= 0 || cbAmt <= 0) {
+                showToast('⚠️', refundTotal > 0
+                    ? `Net amount after refund (${formatINR(netBase)}) is too small for ${rate}% cashback.`
+                    : `Cashback at ${rate}% is less than ₹1.`);
                 return;
             }
 
@@ -2525,7 +2584,9 @@
                 amount: cbAmt,
                 category: tx.category,
                 refundCategory: tx.category,
-                description: `Cashback (${rate}%): ${tx.description}`,
+                description: refundTotal > 0
+                    ? `Cashback (${rate}% on ${formatINR(netBase)} net): ${tx.description}`
+                    : `Cashback (${rate}%): ${tx.description}`,
                 paymentMode: 'CARD',
                 bankName: tx.bankName || '',
                 date: tx.date,
@@ -2536,7 +2597,9 @@
                 isCashback: true,
                 cashbackRate: rate,
                 linkedExpenseId: tx.id,
-                breakdownText: `${rate}% Card Cashback for "${tx.description}" (${tx.bankName || 'Card'})`,
+                breakdownText: refundTotal > 0
+                    ? `${rate}% Card Cashback on net spend after ${formatINR(refundTotal)} refund (${tx.bankName || 'Card'})`
+                    : `${rate}% Card Cashback for "${tx.description}" (${tx.bankName || 'Card'})`,
                 tillDelta: {}
             };
 
@@ -2591,6 +2654,12 @@
             }
 
             ledger.transactions.splice(idx, 1);
+            if (tx.linkedExpenseId && tx.isRefund) {
+                const orig = ledger.transactions.find(t => t.id === tx.linkedExpenseId);
+                if (orig) {
+                    recalculateLinkedCashback(ledger, orig);
+                }
+            }
             playKeyClick();
             renderAll();
             if (!document.getElementById('report-modal').classList.contains('hidden')) {
