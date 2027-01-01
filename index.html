@@ -408,20 +408,33 @@
 
                 <!-- Merchant, Bank/App Name & Expense Date Inputs (with Forward / Backward Day Buttons) -->
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-2.5">
-                    <div class="sm:col-span-4 relative">
-                        <label for="tx-description" class="block text-[10px] font-mono-tech uppercase text-slate-400 mb-1">MERCHANT / ITEM DESCRIPTION</label>
-                        <input
-                            id="tx-description"
-                            type="text"
-                            list="merchant-suggestions"
-                            autocomplete="off"
-                            placeholder="e.g., Reliance Fresh, Swiggy, Metro..."
-                            oninput="handleMerchantInput(this.value)"
-                            onchange="handleMerchantChosen(this.value)"
-                            onkeydown="if(event.key==='Enter'){ event.preventDefault(); commitTransaction(); }"
-                            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-xs sm:text-sm text-white placeholder-slate-500"
-                        />
-                        <datalist id="merchant-suggestions"></datalist>
+                    <div class="sm:col-span-4 grid grid-cols-2 gap-1.5 relative">
+                        <div class="min-w-0">
+                            <label for="tx-description" class="block text-[10px] font-mono-tech uppercase text-slate-400 mb-1 truncate">MERCHANT</label>
+                            <input
+                                id="tx-description"
+                                type="text"
+                                list="merchant-suggestions"
+                                autocomplete="off"
+                                placeholder="e.g., Swiggy..."
+                                oninput="handleMerchantInput(this.value)"
+                                onchange="handleMerchantChosen(this.value)"
+                                onkeydown="if(event.key==='Enter'){ event.preventDefault(); commitTransaction(); }"
+                                class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-xs sm:text-sm text-white placeholder-slate-500"
+                            />
+                            <datalist id="merchant-suggestions"></datalist>
+                        </div>
+                        <div class="min-w-0">
+                            <label for="tx-item" class="block text-[10px] font-mono-tech uppercase text-slate-400 mb-1 truncate">ITEM DESC</label>
+                            <input
+                                id="tx-item"
+                                type="text"
+                                autocomplete="off"
+                                placeholder="e.g., Milk, Dinner"
+                                onkeydown="if(event.key==='Enter'){ event.preventDefault(); commitTransaction(); }"
+                                class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-xs sm:text-sm text-white placeholder-slate-500"
+                            />
+                        </div>
                     </div>
                     <div class="sm:col-span-4 relative">
                         <label for="tx-bank" class="block text-[10px] font-mono-tech uppercase text-slate-400 mb-1">BANK / CARD / UPI APP NAME</label>
@@ -473,6 +486,28 @@
                             <span id="selected-cat-pill" class="text-[10px] font-mono-tech text-emerald-400 font-bold">Groceries</span>
                         </div>
                         <div id="category-grid" class="grid grid-cols-3 gap-2 flex-1"></div>
+
+                        <!-- Manual Subdivision Input (shown when "Others" is selected) -->
+                        <div id="others-subdivision-wrap" class="hidden mt-2.5 bg-slate-950 border border-emerald-500/40 rounded-xl p-2.5">
+                            <label for="tx-subdivision" class="block text-[10px] font-mono-tech uppercase text-emerald-400 font-bold mb-1">
+                                SUBDIVISION FOR "OTHERS" (e.g., Home, Hospital, Family)
+                            </label>
+                            <input
+                                id="tx-subdivision"
+                                type="text"
+                                list="subdivision-suggestions"
+                                autocomplete="off"
+                                placeholder="Type subdivision (e.g., Home)..."
+                                onkeydown="if(event.key==='Enter'){ event.preventDefault(); commitTransaction(); }"
+                                class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none text-xs text-white placeholder-slate-500"
+                            />
+                            <datalist id="subdivision-suggestions">
+                                <option value="Home">
+                                <option value="Hospital">
+                                <option value="Family">
+                                <option value="Maintenance">
+                            </datalist>
+                        </div>
                     </div>
 
                     <!-- POS Numeric Keypad & Enter Key -->
@@ -639,6 +674,61 @@
                     <div id="coins-grid" class="grid grid-cols-4 gap-2.5"></div>
                 </div>
             </div>
+        </section>
+
+        <!-- BOTTOM SECTION: Salary Month Category Budget & Limit Tracker -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-2xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">🎯</span>
+                        <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">
+                            SALARY MONTH BUDGET & CATEGORY LIMITS
+                        </h2>
+                        <span id="budget-panel-month" class="px-2 py-0.5 rounded text-[10px] font-mono-tech font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                            JAN 2027
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-0.5">
+                        Set your monthly salary and manual limits per category. Checks net spend (after refunds/insurance) live.
+                    </p>
+                </div>
+
+                <!-- Actual Salary Manual Input -->
+                <div class="flex items-center gap-2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2">
+                    <label for="salary-limit-input" class="text-[10px] font-mono-tech uppercase text-emerald-400 font-bold whitespace-nowrap">
+                        ACTUAL SALARY (₹)
+                    </label>
+                    <input
+                        id="salary-limit-input"
+                        type="number"
+                        min="0"
+                        step="100"
+                        placeholder="0"
+                        oninput="updateActualSalary(this.value)"
+                        class="w-28 sm:w-32 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-right text-sm font-mono-tech font-bold text-emerald-300 focus:outline-none focus:border-emerald-400"
+                    />
+                </div>
+            </div>
+
+            <!-- Category Limit Table -->
+            <div class="overflow-x-auto mt-3">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-950 border-b border-slate-800 text-[10px] font-mono-tech text-slate-400 uppercase">
+                            <th class="p-2.5">Category</th>
+                            <th class="p-2.5 text-right">Manual Limit (₹)</th>
+                            <th class="p-2.5 text-right">Net Spent (₹)</th>
+                            <th class="p-2.5">Progress</th>
+                            <th class="p-2.5 text-right">Status (Left / Exceeded)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="category-budget-tbody" class="divide-y divide-slate-800/70"></tbody>
+                </table>
+            </div>
+
+            <!-- Bottom Summary Strip -->
+            <div id="budget-summary-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 pt-3 border-t border-slate-800"></div>
         </section>
     </main>
 
@@ -913,7 +1003,7 @@
         const CATEGORIES = [
             { id: 'Groceries',     icon: '🛒', short: 'GROCERY' },
             { id: 'Dining',        icon: '🍛', short: 'DINING' },
-            { id: 'Coffee & Tea',  icon: '☕', short: 'CHAI/CAFE' },
+            { id: 'Skin Care',     icon: '🧴', short: 'SKINCARE' },
             { id: 'Transport',     icon: '🛺', short: 'AUTO/FUEL' },
             { id: 'Bills & EMI',   icon: '⚡', short: 'BILLS' },
             { id: 'Shopping',      icon: '🛍️', short: 'SHOPPING' },
@@ -963,10 +1053,16 @@
                 .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
         }
 
+        function getLinkedRefundAndInsTotal(transactions, parentId) {
+            return (transactions || [])
+                .filter(t => t.linkedExpenseId === parentId && (t.isRefund || t.isInsurance))
+                .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+        }
+
         function getParentNetAfterCredits(transactions, tx) {
             if (!tx || tx.type !== 'expense') return 0;
-            const credits = getLinkedCreditTotal(transactions, tx.id);
-            return Math.max(0, (Number(tx.amount) || 0) - credits);
+            const refundAndIns = getLinkedRefundAndInsTotal(transactions, tx.id);
+            return Math.max(0, (Number(tx.amount) || 0) - refundAndIns);
         }
 
         function getLinkedRefundTotal(transactions, parentId) {
@@ -1070,7 +1166,9 @@
             if (!appData.months[monthKey]) {
                 appData.months[monthKey] = {
                     tillCounts: createEmptyTillCounts(),
-                    transactions: []
+                    transactions: [],
+                    actualSalary: 0,
+                    categoryBudgets: {}
                 };
             }
             if (!appData.months[monthKey].tillCounts) {
@@ -1078,6 +1176,12 @@
             }
             if (!Array.isArray(appData.months[monthKey].transactions)) {
                 appData.months[monthKey].transactions = [];
+            }
+            if (typeof appData.months[monthKey].actualSalary !== 'number') {
+                appData.months[monthKey].actualSalary = 0;
+            }
+            if (!appData.months[monthKey].categoryBudgets || typeof appData.months[monthKey].categoryBudgets !== 'object') {
+                appData.months[monthKey].categoryBudgets = {};
             }
         }
 
@@ -1643,20 +1747,47 @@
 
         // System-Date & Time Entry Tracking + Gap-Period Spend Calculator
         function computeGapSpendStats(ledger) {
-            const txs = (ledger.transactions || []).filter(t => t.type === 'expense');
-            if (!txs.length) {
-                return { hasData: false, latestSysDate: null, latestSysTime: null, prevSysDate: null, daysElapsed: 0, gapSpend: 0, gapCount: 0 };
+            const allTxs = Array.isArray(ledger?.transactions) ? ledger.transactions : [];
+            const relevantTxs = allTxs.filter(t => {
+                if (t.type === 'expense') return true;
+                if (t.type === 'budget') {
+                    const descLow = `${t.description || ''} ${t.category || ''}`.toLowerCase();
+                    return t.isRefund || t.isInsurance || t.isCashback || !descLow.includes('salary');
+                }
+                return false;
+            });
+
+            if (!relevantTxs.length) {
+                return {
+                    hasData: false,
+                    latestSysDate: null,
+                    latestSysTime: null,
+                    prevSysDate: null,
+                    daysElapsed: 0,
+                    gapExpense: 0,
+                    gapCredits: 0,
+                    gapSpend: 0,
+                    gapCount: 0
+                };
             }
 
+            const todayStr = getTodaySystemDate();
             const dateGroups = new Map();
             let latestTs = 0;
             let latestSysTime = null;
 
-            txs.forEach(tx => {
-                const sd = tx.entrySystemDate || tx.date || getTodaySystemDate();
-                if (!dateGroups.has(sd)) dateGroups.set(sd, { sum: 0, count: 0 });
+            relevantTxs.forEach(tx => {
+                const sd = tx.entrySystemDate || tx.date || todayStr;
+                if (!dateGroups.has(sd)) {
+                    dateGroups.set(sd, { expense: 0, credits: 0, count: 0 });
+                }
                 const g = dateGroups.get(sd);
-                g.sum += Number(tx.amount) || 0;
+                const amt = Number(tx.amount) || 0;
+                if (tx.type === 'expense') {
+                    g.expense += amt;
+                } else {
+                    g.credits += amt;
+                }
                 g.count += 1;
 
                 const ts = Number(tx.entrySystemTimestamp || tx.timestamp) || 0;
@@ -1674,22 +1805,25 @@
             const latestSysDate = sortedDates[0];
             const prevSysDate = sortedDates[1] || null;
 
-            let daysElapsed = 0;
-            if (prevSysDate) {
-                const d1 = new Date(latestSysDate + 'T00:00:00');
-                const d2 = new Date(prevSysDate + 'T00:00:00');
-                daysElapsed = Math.max(0, Math.round((d1 - d2) / (1000 * 60 * 60 * 24)));
-            }
+            // Measure gap from today to the most recent entry date (Dec 30 -> Dec 31 = 1d GAP)
+            const dToday = new Date(todayStr + 'T00:00:00');
+            const compareDateStr = (latestSysDate === todayStr && prevSysDate) ? prevSysDate : latestSysDate;
+            const dCompare = new Date(compareDateStr + 'T00:00:00');
+            const daysElapsed = Math.max(0, Math.round((dToday - dCompare) / (1000 * 60 * 60 * 24)));
 
-            const latestGroup = dateGroups.get(latestSysDate);
+            const activePeriodGroup = dateGroups.get(latestSysDate) || { expense: 0, credits: 0, count: 0 };
+            const gapSpend = activePeriodGroup.expense - activePeriodGroup.credits;
+
             return {
                 hasData: true,
                 latestSysDate,
                 latestSysTime,
-                prevSysDate,
+                prevSysDate: compareDateStr !== latestSysDate ? compareDateStr : prevSysDate,
                 daysElapsed,
-                gapSpend: latestGroup.sum,
-                gapCount: latestGroup.count
+                gapExpense: activePeriodGroup.expense,
+                gapCredits: activePeriodGroup.credits,
+                gapSpend,
+                gapCount: activePeriodGroup.count
             };
         }
 
@@ -1986,7 +2120,8 @@
                                 lastUsed: 0,
                                 modes: new Map(),
                                 banks: new Map(),
-                                categories: new Map()
+                                categories: new Map(),
+                                types: new Map()
                             });
                         }
                         const entry = merchantMap.get(key);
@@ -2000,6 +2135,7 @@
                         if (tx.type === 'expense' && tx.category) {
                             entry.categories.set(tx.category, (entry.categories.get(tx.category) || 0) + 1);
                         }
+                        entry.types.set(tx.type || 'expense', (entry.types.get(tx.type || 'expense') || 0) + 1);
                     }
                 });
             });
@@ -2020,7 +2156,8 @@
                     lastUsed: m.lastUsed,
                     topMode: getTopKey(m.modes) || 'UPI',
                     topBank: getTopKey(m.banks) || '',
-                    topCategory: getTopKey(m.categories) || ''
+                    topCategory: getTopKey(m.categories) || '',
+                    topType: getTopKey(m.types) || 'expense'
                 }))
                 .sort((a, b) => (b.count - a.count) || (b.lastUsed - a.lastUsed));
 
@@ -2065,9 +2202,23 @@
             if (!bar) return;
 
             const q = filterQuery.trim().toLowerCase();
-            const matchingMerchants = q
-                ? stats.topMerchants.filter(m => m.name.toLowerCase().includes(q)).slice(0, 5)
+            let matchingMerchants = q
+                ? stats.topMerchants.filter(m =>
+                    m.name.toLowerCase().includes(q) ||
+                    (m.topBank && m.topBank.toLowerCase().includes(q))
+                ).slice(0, 5)
                 : stats.topMerchants.slice(0, 4);
+
+            // Always suggest "HDFC Salary Account" when typing "salary" if not already in the matches
+            if (q && q.includes('salary') && !matchingMerchants.some(m => m.name.toLowerCase().includes('hdfc salary'))) {
+                matchingMerchants.unshift({
+                    name: 'HDFC Salary Account',
+                    count: 1,
+                    topMode: 'UPI',
+                    topBank: 'HDFC Bank',
+                    topType: 'budget'
+                });
+            }
 
             const topBankChips = stats.topBanks.slice(0, 3);
 
@@ -2157,7 +2308,11 @@
             const mode = getTop(entry.modes);
             const bank = getTop(entry.banks);
             const cat = getTop(entry.categories);
+            const txType = entry.types ? getTop(entry.types) : 'expense';
 
+            if (txType === 'budget' && registerMode !== 'budget') {
+                setRegisterMode('budget');
+            }
             if (mode && ['CASH', 'UPI', 'CARD'].includes(mode)) {
                 paymentMode = mode;
                 ['CASH', 'UPI', 'CARD'].forEach(m => {
@@ -2289,15 +2444,25 @@
 
             const ledger = getActiveLedger();
             const descInput = document.getElementById('tx-description');
+            const itemInput = document.getElementById('tx-item');
             const bankInput = document.getElementById('tx-bank');
             const dateInput = document.getElementById('tx-date');
+            const subInput = document.getElementById('tx-subdivision');
 
             const amount = stagedAmount;
             const bankName = (bankInput.value || '').trim() || (paymentMode === 'CASH' ? 'Cash Wallet' : (paymentMode === 'CARD' ? 'Unspecified Card' : 'Bank Account'));
+            const subdivision = (registerMode === 'expense' && selectedCategory === 'Others' && subInput)
+                ? subInput.value.trim()
+                : '';
+            const merchantPart = (descInput.value || '').trim();
+            const itemPart = (itemInput?.value || '').trim();
+            const combinedDesc = (merchantPart && itemPart)
+                ? `${merchantPart} — ${itemPart}`
+                : (merchantPart || itemPart);
             const defaultDesc = registerMode === 'budget'
                 ? `${bankName} Monthly Budget`
-                : `${selectedCategory} Purchase`;
-            const description = (descInput.value || '').trim() || defaultDesc;
+                : `${selectedCategory}${subdivision ? ' (' + subdivision + ')' : ''} Purchase`;
+            const description = combinedDesc || defaultDesc;
             const txDate = dateInput.value || `${appData.activeMonthKey}-01`;
             const sysDate = getTodaySystemDate();
             const sysTime = getCurrentSystemTimeLabel();
@@ -2329,6 +2494,7 @@
                     type: 'expense',
                     amount,
                     category: selectedCategory,
+                    subdivision,
                     description,
                     paymentMode,
                     bankName,
@@ -2380,6 +2546,8 @@
             stagedAmount = 0;
             syncAmountInput();
             descInput.value = '';
+            if (itemInput) itemInput.value = '';
+            if (subInput) subInput.value = '';
             if (bankInput) bankInput.dataset.autoFilled = 'false';
 
             renderAll();
@@ -2728,6 +2896,141 @@
             renderReceipt();
             refreshPredictionDatalistsAndChips(document.getElementById('tx-description')?.value || '');
             updateDisplayAndBreakdown();
+            renderCategoryBudgetTracker();
+        }
+
+        function updateActualSalary(val) {
+            const ledger = getActiveLedger();
+            ledger.actualSalary = Math.max(0, Math.round(Number(val) || 0));
+            renderCategoryBudgetTracker();
+            pushStateToCloud();
+        }
+
+        function updateCategoryLimit(catId, val) {
+            const ledger = getActiveLedger();
+            if (!ledger.categoryBudgets) ledger.categoryBudgets = {};
+            const num = Math.max(0, Math.round(Number(val) || 0));
+            if (num > 0) {
+                ledger.categoryBudgets[catId] = num;
+            } else {
+                delete ledger.categoryBudgets[catId];
+            }
+            renderCategoryBudgetTracker();
+            pushStateToCloud();
+        }
+
+        function renderCategoryBudgetTracker() {
+            const tbody = document.getElementById('category-budget-tbody');
+            const summaryStrip = document.getElementById('budget-summary-strip');
+            const monthBadge = document.getElementById('budget-panel-month');
+            const salaryInput = document.getElementById('salary-limit-input');
+            if (!tbody || !summaryStrip) return;
+
+            const ledger = getActiveLedger();
+            const totals = getLedgerTotals(ledger);
+            const manualSalary = Number(ledger.actualSalary) || 0;
+            const salary = manualSalary > 0 ? manualSalary : totals.salaryBudget;
+            const isAutoSalary = manualSalary <= 0 && totals.salaryBudget > 0;
+            const limits = ledger.categoryBudgets || {};
+            const allTxs = ledger.transactions || [];
+            const expenses = allTxs.filter(t => t.type === 'expense');
+            const budgets = allTxs.filter(t => t.type === 'budget');
+
+            if (monthBadge) monthBadge.textContent = formatMonthLabel(appData.activeMonthKey);
+            if (salaryInput && document.activeElement !== salaryInput) {
+                salaryInput.value = manualSalary > 0 ? String(manualSalary) : '';
+                salaryInput.placeholder = isAutoSalary ? `${totals.salaryBudget} (auto)` : '0';
+            }
+
+            let totalLimit = 0;
+            let totalNetSpent = 0;
+
+            tbody.innerHTML = CATEGORIES.map(cat => {
+                const limit = Number(limits[cat.id]) || 0;
+                const gross = expenses
+                    .filter(e => e.category === cat.id)
+                    .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+                const refundIns = budgets
+                    .filter(b => (b.isRefund || b.isInsurance) && (b.refundCategory === cat.id || b.category === cat.id))
+                    .reduce((s, b) => s + (Number(b.amount) || 0), 0);
+                const netSpent = Math.max(0, gross - refundIns);
+
+                totalLimit += limit;
+                totalNetSpent += netSpent;
+
+                const diff = limit - netSpent;
+                const pct = limit > 0 ? Math.min(100, (netSpent / limit) * 100) : 0;
+                const isExceeded = limit > 0 && diff < 0;
+
+                let statusHtml = `<span class="text-slate-500 font-mono-tech text-[11px]">No limit set</span>`;
+                if (limit > 0) {
+                    statusHtml = isExceeded
+                        ? `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-mono-tech font-bold text-[11px]">⚠️ Exceeded by ${formatINR(Math.abs(diff))}</span>`
+                        : `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono-tech font-bold text-[11px]">✅ ${formatINR(diff)} left</span>`;
+                }
+
+                const safeCat = cat.id.replace(/'/g, "\\'");
+                return `
+                    <tr class="hover:bg-slate-800/30">
+                        <td class="p-2.5 font-semibold text-white whitespace-nowrap">
+                            <span class="mr-1.5">${cat.icon}</span>${escapeHtml(cat.id)}
+                        </td>
+                        <td class="p-2.5 text-right">
+                            <input
+                                type="number"
+                                min="0"
+                                step="100"
+                                value="${limit > 0 ? limit : ''}"
+                                placeholder="Set ₹"
+                                oninput="updateCategoryLimit('${safeCat}', this.value)"
+                                class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-right font-mono-tech text-xs text-amber-300 focus:outline-none focus:border-emerald-400"
+                            />
+                        </td>
+                        <td class="p-2.5 text-right font-mono-tech font-bold ${isExceeded ? 'text-rose-400' : 'text-slate-200'} whitespace-nowrap">
+                            ${formatINR(netSpent)}
+                        </td>
+                        <td class="p-2.5 w-36">
+                            <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                                <div class="h-full rounded-full transition-all ${isExceeded ? 'bg-rose-500' : 'bg-emerald-500'}" style="width: ${pct}%"></div>
+                            </div>
+                        </td>
+                        <td class="p-2.5 text-right whitespace-nowrap">${statusHtml}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const expectedPct = salary > 0 ? ((totalLimit / salary) * 100).toFixed(1) : '0.0';
+            const actualPct = salary > 0 ? ((totalNetSpent / salary) * 100).toFixed(1) : '0.0';
+            const remainingFromSalary = salary - totalNetSpent;
+
+            summaryStrip.innerHTML = `
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <div class="text-[10px] font-mono-tech text-slate-400">TOTAL PLANNED LIMIT</div>
+                    <div class="text-sm sm:text-base font-extrabold font-mono-tech text-amber-300 mt-0.5">${formatINR(totalLimit)}</div>
+                    <div class="text-[10px] font-mono-tech text-slate-500">Expected: ${expectedPct}% of salary</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <div class="text-[10px] font-mono-tech text-slate-400">TOTAL NET SPENT</div>
+                    <div class="text-sm sm:text-base font-extrabold font-mono-tech text-rose-400 mt-0.5">${formatINR(totalNetSpent)}</div>
+                    <div class="text-[10px] font-mono-tech text-slate-500">Actual: ${actualPct}% of salary</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <div class="text-[10px] font-mono-tech text-slate-400">TOTAL BUDGET LEFT / OVER</div>
+                    <div class="text-sm sm:text-base font-extrabold font-mono-tech ${totalLimit - totalNetSpent < 0 ? 'text-rose-400' : 'text-emerald-400'} mt-0.5">
+                        ${totalLimit > 0 ? (totalLimit - totalNetSpent < 0 ? `-${formatINR(Math.abs(totalLimit - totalNetSpent))}` : formatINR(totalLimit - totalNetSpent)) : '—'}
+                    </div>
+                    <div class="text-[10px] font-mono-tech text-slate-500">vs. planned category limits</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <div class="text-[10px] font-mono-tech text-slate-400">REMAINING FROM SALARY</div>
+                    <div class="text-sm sm:text-base font-extrabold font-mono-tech ${remainingFromSalary < 0 ? 'text-rose-400' : 'text-sky-300'} mt-0.5">
+                        ${salary > 0 ? formatINR(remainingFromSalary) : '—'}
+                    </div>
+                    <div class="text-[10px] font-mono-tech text-slate-500">
+                        ${isAutoSalary ? 'Auto Salary' : 'Actual Salary'} − Net Spent
+                    </div>
+                </div>
+            `;
         }
 
         function renderCategories() {
@@ -2756,6 +3059,15 @@
 
             const pill = document.getElementById('selected-cat-pill');
             if (pill) pill.textContent = selectedCategory;
+
+            const subWrap = document.getElementById('others-subdivision-wrap');
+            if (subWrap) {
+                if (selectedCategory === 'Others') {
+                    subWrap.classList.remove('hidden');
+                } else {
+                    subWrap.classList.add('hidden');
+                }
+            }
 
             if (filterSel && filterSel.options.length <= 1) {
                 CATEGORIES.forEach(cat => {
@@ -3025,7 +3337,7 @@
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-600 mt-0.5">
-                            <span>${escapeHtml(tx.date)} • ${escapeHtml(tx.category)}</span>
+                            <span>${escapeHtml(tx.date)} • ${escapeHtml(tx.subdivision ? `${tx.category} › ${tx.subdivision}` : tx.category)}</span>
                             <span class="font-bold">${modeBadge}${tx.bankName ? ' • ' + escapeHtml(tx.bankName) : ''}</span>
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-1 mt-1">
@@ -3192,13 +3504,16 @@
             }
             document.getElementById('rep-kpi-remaining').textContent = formatINR(totals.remaining);
 
-            // Gap-period tracker strip (with Date + Time)
+            // Gap-period tracker strip (with Date + Time + Net Breakdown)
             const gapStrip = document.getElementById('report-gap-tracker-strip');
             if (gapStrip) {
                 if (gapStats.hasData) {
                     gapStrip.innerHTML = `
                         <span class="text-slate-400">LAST UPDATED: <strong class="text-amber-300">${escapeHtml(gapStats.latestSysDate)} ${escapeHtml(gapStats.latestSysTime || '')}</strong>${gapStats.prevSysDate ? ` • ${gapStats.daysElapsed}d since ${escapeHtml(gapStats.prevSysDate)}` : ''}</span>
-                        <span class="text-emerald-300 font-bold">PERIOD SPEND: ${formatINR(gapStats.gapSpend)} (${gapStats.gapCount} tx)</span>
+                        <span class="text-emerald-300 font-bold">
+                            GAP NET (${escapeHtml(gapStats.latestSysDate)}): ${formatINR(gapStats.gapSpend)}
+                            <span class="text-slate-400 font-normal">(${formatINR(gapStats.gapExpense)} exp - ${formatINR(gapStats.gapCredits)} credits)</span>
+                        </span>
                     `;
                 } else {
                     gapStrip.innerHTML = `<span class="text-slate-500">LAST UPDATED: No expense entries yet.</span>`;
@@ -3568,7 +3883,7 @@
                                         }">↳ ${tx.isInsurance ? 'INS 90% FOR:' : tx.isCashback ? `CB ${tx.cashbackRate || ''}% FOR:` : 'REFUND FOR:'}</span>` : ''}${escapeHtml(tx.description)}</div>
                                         <div class="text-[10px] text-slate-400 font-mono-tech">${escapeHtml(tx.breakdownText || '')}</div>
                                     </td>
-                                    <td class="p-3 font-mono-tech text-slate-300">${escapeHtml(tx.category)}</td>
+                                    <td class="p-3 font-mono-tech text-slate-300">${escapeHtml(tx.subdivision ? `${tx.category} › ${tx.subdivision}` : tx.category)}</td>
                                     <td class="p-3 font-mono-tech">
                                         <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 text-[10px]">${escapeHtml(tx.paymentMode)}</span>
                                         <span class="text-slate-400 text-[11px] ml-1">${escapeHtml(tx.bankName || '')}</span>
@@ -3788,7 +4103,7 @@
                     `"${periodLabel}"`,
                     tx.date,
                     tx.type.toUpperCase(),
-                    `"${tx.category}"`,
+                    `"${tx.subdivision ? `${tx.category} › ${tx.subdivision}` : tx.category}"`,
                     `"${(tx.description || '').replace(/"/g, '""')}"`,
                     tx.paymentMode || 'CASH',
                     `"${(tx.bankName || '').replace(/"/g, '""')}"`,
@@ -4499,7 +4814,9 @@
             removeTransaction,
             toggleDrawer,
             renderReceipt,
-            updateDisplayAndBreakdown
+            updateDisplayAndBreakdown,
+            updateActualSalary,
+            updateCategoryLimit
         });
 
         window.addEventListener('load', () => {
