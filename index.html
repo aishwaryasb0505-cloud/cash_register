@@ -1151,6 +1151,7 @@
         let isDrawerOpen = true;
         let soundEnabled = true;
         let activeReportTab = 'category';
+        let budgetCloudSaveTimer = null;
 
         const undoStack = [];
         const redoStack = [];
@@ -2320,7 +2321,9 @@
         function updateActualSalary(val) {
             getActiveLedger().actualSalary = Math.max(0, Math.round(Number(val) || 0));
             renderCategoryBudgetTracker(true);
-            pushStateToCloud();
+            saveLocalBackup();
+            if (budgetCloudSaveTimer) clearTimeout(budgetCloudSaveTimer);
+            budgetCloudSaveTimer = setTimeout(() => pushStateToCloud(), 600);
         }
 
         function updateCategoryLimit(catId, val) {
@@ -2330,7 +2333,9 @@
             if (num > 0) ledger.categoryBudgets[catId] = num;
             else delete ledger.categoryBudgets[catId];
             renderCategoryBudgetTracker(true);
-            pushStateToCloud();
+            saveLocalBackup();
+            if (budgetCloudSaveTimer) clearTimeout(budgetCloudSaveTimer);
+            budgetCloudSaveTimer = setTimeout(() => pushStateToCloud(), 600);
         }
 
         function renderCategoryBudgetTracker(skipInputRebuild = false) {
@@ -2339,6 +2344,9 @@
             const monthBadge = document.getElementById('budget-panel-month');
             const salaryInput = document.getElementById('salary-limit-input');
             if (!tbody || !summaryStrip) return;
+
+            const isTypingInBudget = tbody.contains(document.activeElement);
+            const shouldSkipRebuild = skipInputRebuild || isTypingInBudget || tbody.children.length === CATEGORIES.length;
 
             const ledger = getActiveLedger();
             const totals = getLedgerTotals(ledger);
@@ -2353,7 +2361,7 @@
             if (salaryInput && document.activeElement !== salaryInput) salaryInput.value = manualSalary > 0 ? String(manualSalary) : '';
 
             let totalLimit = 0, totalNetSpent = 0;
-            if (!skipInputRebuild) {
+            if (!shouldSkipRebuild) {
                 tbody.innerHTML = CATEGORIES.map(cat => {
                     const limit = Number(limits[cat.id]) || 0;
                     const gross = expenses.filter(e => e.category === cat.id).reduce((s, e) => s + (Number(e.amount) || 0), 0);
@@ -2381,6 +2389,11 @@
                     const diff = limit - netSpent, pct = limit > 0 ? Math.min(100, (netSpent / limit) * 100) : 0, isExceeded = limit > 0 && diff < 0;
                     const barEl = tbody.querySelector(`[data-budget-bar="${cat.id}"]`);
                     const stEl = tbody.querySelector(`[data-budget-status="${cat.id}"]`);
+                    const netEl = tbody.querySelector(`[data-budget-net="${cat.id}"]`);
+                    if (netEl) {
+                        netEl.textContent = formatINR(netSpent);
+                        netEl.className = `p-2.5 text-right font-mono-tech font-bold ${isExceeded ? 'text-rose-400' : 'text-slate-200'} whitespace-nowrap`;
+                    }
                     if (barEl) { barEl.style.width = `${pct}%`; barEl.className = `h-full rounded-full transition-all ${isExceeded ? 'bg-rose-500' : 'bg-emerald-500'}`; }
                     if (stEl) stEl.innerHTML = limit > 0 ? (isExceeded ? `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-mono-tech font-bold text-[11px]">⚠️ Exceeded by ${formatINR(Math.abs(diff))}</span>` : `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono-tech font-bold text-[11px]">✅ ${formatINR(diff)} left</span>`) : `<span class="text-slate-500 font-mono-tech text-[11px]">No limit set</span>`;
                 });
