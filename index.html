@@ -1229,6 +1229,8 @@
         let activeRoomId = null;
         let unsubscribeRoom = null;
         let isApplyingRemoteSnapshot = false;
+        let isCloudSaving = false;
+        let cloudRateLimitUntil = 0;
 
         function getAppId() {
             return typeof __app_id !== 'undefined' ? __app_id : 'bharat-pos-register';
@@ -1408,6 +1410,11 @@
             saveLocalBackup();
             if (!db || !currentUser || !activeRoomId) return false;
             if (isApplyingRemoteSnapshot) return false;
+            if (Date.now() < cloudRateLimitUntil) {
+                updateSyncBadge('offline', 'RATE LIMITED');
+                return false;
+            }
+            if (isCloudSaving && !forceWrite) return false;
             if (!forceWrite && !hasAnyTransactions(appData.months) && !(appData.barcodeDb || []).length) return false;
 
             const payload = {
@@ -1416,18 +1423,25 @@
                 updatedAt: Date.now()
             };
 
+            isCloudSaving = true;
             try {
                 updateSyncBadge('saving', 'SAVING DB...');
                 const docRef = getRegisterDocRef(activeRoomId);
                 await Promise.race([
                     setDoc(docRef, payload, { merge: true }),
-                    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000))
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 8000))
                 ]);
                 const diagBox = document.getElementById('sync-diagnostic-box');
                 if (diagBox) diagBox.classList.add('hidden');
                 updateSyncBadge('live', 'CLOUD LIVE');
                 return true;
-            } catch (_) {
+            } catch (sdkErr) {
+                if (String(sdkErr?.code || '').includes('resource-exhausted') || String(sdkErr?.message || '').includes('429')) {
+                    cloudRateLimitUntil = Date.now() + 15000;
+                    updateSyncBadge('offline', 'RATE LIMITED');
+                    showSyncDiagnostic('Firestore rate limit (429) hit. Data is saved locally — pausing cloud sync for 15s.');
+                    return false;
+                }
                 try {
                     const idToken = await currentUser.getIdToken();
                     const restUrl = `https://firestore.googleapis.com/v1/projects/${DEFAULT_FIREBASE_CONFIG.projectId}/databases/default/documents/artifacts/${encodeURIComponent(getAppId())}/public/data/registers/${encodeURIComponent(activeRoomId)}`;
@@ -1436,6 +1450,12 @@
                         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
                         body: JSON.stringify({ fields: { jsonBackup: { stringValue: JSON.stringify(payload) }, updatedAt: { integerValue: String(payload.updatedAt) } } })
                     });
+                    if (res.status === 429) {
+                        cloudRateLimitUntil = Date.now() + 15000;
+                        updateSyncBadge('offline', 'RATE LIMITED');
+                        showSyncDiagnostic('REST HTTP 429: Too many requests. Data is safe locally — pausing cloud sync for 15s.');
+                        return false;
+                    }
                     if (!res.ok) throw new Error(`REST HTTP ${res.status}`);
                     updateSyncBadge('live', 'CLOUD LIVE');
                     return true;
@@ -1444,6 +1464,8 @@
                     showSyncDiagnostic(restErr.message || 'Failed to save to Firestore');
                     return false;
                 }
+            } finally {
+                isCloudSaving = false;
             }
         }
 
@@ -2323,7 +2345,19 @@
             renderCategoryBudgetTracker(true);
             saveLocalBackup();
             if (budgetCloudSaveTimer) clearTimeout(budgetCloudSaveTimer);
-            budgetCloudSaveTimer = setTimeout(() => pushStateToCloud(), 600);
+            budgetCloudSaveTimer = setTimeout(() => pushStateToCloud(), 1500);
+        }
+
+        function updateCategoryLimit(catId, val) {
+            const ledger = getActiveLedger();
+            if (!ledger.categoryBudgets) ledger.categoryBudgets = {};
+            const num = Math.max(0, Math.round(Number(val) || 0));
+            if (num > 0) ledger.categoryBudgets[catId] = num;
+            else delete ledger.categoryBudgets[catId];
+            renderCategoryBudgetTracker(true);
+            saveLocalBackup();
+            if (budgetCloudSaveTimer) clearTimeout(budgetCloudSaveTimer);
+            budgetCloudSaveTimer = setTimeout(() => pushStateToCloud(), 1500);
         }
 
         function updateCategoryLimit(catId, val) {
