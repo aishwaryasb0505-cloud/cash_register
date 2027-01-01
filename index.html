@@ -2368,7 +2368,7 @@
             if (!tbody || !summaryStrip) return;
 
             const isTypingInBudget = tbody.contains(document.activeElement);
-            const shouldSkipRebuild = skipInputRebuild || isTypingInBudget || tbody.children.length === CATEGORIES.length;
+            const shouldSkipRebuild = skipInputRebuild || isTypingInBudget;
 
             const ledger = getActiveLedger();
             const totals = getLedgerTotals(ledger);
