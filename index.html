@@ -1061,8 +1061,8 @@
 
         function getParentNetAfterCredits(transactions, tx) {
             if (!tx || tx.type !== 'expense') return 0;
-            const refundAndIns = getLinkedRefundAndInsTotal(transactions, tx.id);
-            return Math.max(0, (Number(tx.amount) || 0) - refundAndIns);
+            const totalCredits = getLinkedCreditTotal(transactions, tx.id);
+            return Math.max(0, (Number(tx.amount) || 0) - totalCredits);
         }
 
         function getLinkedRefundTotal(transactions, parentId) {
