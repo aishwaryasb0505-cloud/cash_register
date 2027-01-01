@@ -2360,18 +2360,6 @@
             budgetCloudSaveTimer = setTimeout(() => pushStateToCloud(), 1500);
         }
 
-        function updateCategoryLimit(catId, val) {
-            const ledger = getActiveLedger();
-            if (!ledger.categoryBudgets) ledger.categoryBudgets = {};
-            const num = Math.max(0, Math.round(Number(val) || 0));
-            if (num > 0) ledger.categoryBudgets[catId] = num;
-            else delete ledger.categoryBudgets[catId];
-            renderCategoryBudgetTracker(true);
-            saveLocalBackup();
-            if (budgetCloudSaveTimer) clearTimeout(budgetCloudSaveTimer);
-            budgetCloudSaveTimer = setTimeout(() => pushStateToCloud(), 600);
-        }
-
         function renderCategoryBudgetTracker(skipInputRebuild = false) {
             const tbody = document.getElementById('category-budget-tbody');
             const summaryStrip = document.getElementById('budget-summary-strip');
