@@ -1072,15 +1072,26 @@
         }
 
         function recalculateLinkedCashback(ledger, parentTx) {
-            if (!parentTx || parentTx.type !== 'expense' || !parentTx.cashbackApplied || !parentTx.cashbackCreditId) {
+            if (!parentTx || parentTx.type !== 'expense') {
                 return { adjusted: false, removed: false, newAmt: 0 };
             }
 
-            const cbIdx = ledger.transactions.findIndex(t => t.id === parentTx.cashbackCreditId && t.isCashback);
+            const cbIdx = ledger.transactions.findIndex(t =>
+                t.isCashback && (
+                    (parentTx.cashbackCreditId && t.id === parentTx.cashbackCreditId) ||
+                    t.linkedExpenseId === parentTx.id
+                )
+            );
             if (cbIdx === -1) return { adjusted: false, removed: false, newAmt: 0 };
 
             const cbTx = ledger.transactions[cbIdx];
-            const rate = Number(cbTx.cashbackRate || parentTx.cashbackRate || 0);
+            let rate = Number(cbTx.cashbackRate || parentTx.cashbackRate || 0);
+            if (!rate && typeof cbTx.description === 'string') {
+                const match = cbTx.description.match(/\((\d+(?:\.\d+)?)%/);
+                if (match) rate = Number(match[1]) || 0;
+            }
+            if (!rate) return { adjusted: false, removed: false, newAmt: Number(cbTx.amount) || 0 };
+
             const refundTotal = getLinkedRefundTotal(ledger.transactions, parentTx.id);
             const netBase = Math.max(0, (Number(parentTx.amount) || 0) - refundTotal);
             const newCbAmt = Math.round(netBase * (rate / 100));
@@ -1094,6 +1105,11 @@
             }
 
             const oldAmt = Number(cbTx.amount) || 0;
+            parentTx.cashbackApplied = true;
+            parentTx.cashbackRate = rate;
+            parentTx.cashbackCreditId = cbTx.id;
+            cbTx.cashbackRate = rate;
+
             if (oldAmt !== newCbAmt) {
                 cbTx.amount = newCbAmt;
                 cbTx.entrySystemDate = getTodaySystemDate();
